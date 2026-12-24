@@ -163,16 +163,28 @@ function printMetres(m,atlas,concrete){
 }
 
 // Scene-linear RGB, log2 encoded from the original Cycles EXRs.
-async function unpack([width,height,encoded],floor=false){
+async function unpack([width,height,encoded,layout],floor=false){
  const raw=await inflate(encoded)
  if(raw.length!==width*height*3)throw Error('Incomplete lighting capture')
  const values=Uint16Array.from({length:256},(_,i)=>T.DataUtils.toHalfFloat(2**(i/15-10)))
  const data=new Uint16Array(width*height*4)
- for(let i=0,j=0;i<raw.length;i+=3,j+=4){
-  data[j]=values[raw[i]]
-  data[j+1]=values[raw[i+1]]
-  data[j+2]=values[raw[i+2]]
-  data[j+3]=15360
+ if(layout==='delta'){
+  // Invert the web transport directly into the original half-float lookup.
+  // No intermediate RGB buffer, resampling or change in precision.
+  const n=width*height
+  let r=0,g=0,b=0
+  for(let i=0,j=0;i<n;i++,j+=4){
+   g=(g+raw[i])&255;r=(r+raw[n+i])&255;b=(b+raw[2*n+i])&255
+   data[j]=values[(r+g)&255];data[j+1]=values[g]
+   data[j+2]=values[(b+g)&255];data[j+3]=15360
+  }
+ }else{
+  for(let i=0,j=0;i<raw.length;i+=3,j+=4){
+   data[j]=values[raw[i]]
+   data[j+1]=values[raw[i+1]]
+   data[j+2]=values[raw[i+2]]
+   data[j+3]=15360
+  }
  }
  const tex=new T.DataTexture(data,width,height,T.RGBAFormat,T.HalfFloatType)
  tex.magFilter=T.LinearFilter
@@ -827,7 +839,9 @@ function mobileSeams(root){
  })()
 }
 
-export async function roomLighting(scene,world,player,renderer,camera){
+// These maps only need the renderer. Filter them while the hall is still
+// arriving, before the first material or shadow pass touches a probe.
+export async function prepareRoom(renderer){
  const el=document.getElementById('radiance')
  const pack=JSON.parse(el.textContent)
  el.remove()
@@ -836,7 +850,6 @@ export async function roomLighting(scene,world,player,renderer,camera){
  // otherwise cache an empty probe when compiling the first material.
  const [groundRaw,slalomRaw]=await Promise.all([unpack(pack.lower),unpack(pack.slalom)])
  const metres=mobile?await distanceAtlas(pack.metres):null
- if(mobile)await panelLights(player,pack.panels)
  const pmrem=new T.PMREMGenerator(renderer)
  const lower=pmrem.fromEquirectangular(groundRaw).texture
  const slalom=pmrem.fromEquirectangular(slalomRaw).texture
@@ -849,6 +862,13 @@ export async function roomLighting(scene,world,player,renderer,camera){
  const gauntlet=pmrem.fromEquirectangular(pitRaw).texture
  upperRaw.dispose();pitRaw.dispose()
  courtRaw.dispose();jumpRaw.dispose();laneRaw.dispose();bayRaw.dispose();pmrem.dispose()
+ const {sun,color,strength,grade,exposure,panels}=pack
+ return {pack:{sun,color,strength,grade,exposure,panels},volume,floor,metres,lower,slalom,lane,bay,court,jumps,summit,gauntlet}
+}
+
+export async function roomLighting(scene,world,player,renderer,camera,prepared){
+ const {pack,volume,floor,metres,lower,slalom,lane,bay,court,jumps,summit,gauntlet}=await prepared
+ if(mobile)await panelLights(player,pack.panels)
  scene.backgroundNode=mix(vec3(1.16,1.39,1.67),vec3(.32,.58,.93),positionWorldDirection.y.smoothstep(-.06,.68))
  const response=roomResponse(volume)
  const laneMap=pmremTexture(lane)
@@ -1112,9 +1132,22 @@ export async function roomLighting(scene,world,player,renderer,camera){
  if(grade){
   const fxaa=mobile?(await import('three/addons/tsl/display/FXAANode.js')).fxaa:null
   const view=pass(scene,camera,{samples:mobile?0:4}),rgb=view.getTextureNode('output')
-  // Submit a group of WebGL programs together on drivers that support
-  // KHR_parallel_shader_compile. The pass supplies the actual target format.
-  if(!native&&renderer.backend.parallel)prepare=()=>view.compileAsync(renderer)
+  // Match the colour and normal attachments of the real pass. In r180
+  // compileAsync captures these synchronously once renderer.init resolves.
+  // Restore them before yielding so overlapping batches cannot restore a
+  // stale target when their pipeline promises resolve out of order.
+  if(native)prepare=()=>{
+   const target=renderer.getRenderTarget(),outputs=renderer.getMRT()
+   try{
+    renderer.setRenderTarget(view.renderTarget)
+    renderer.setMRT(view.getMRT())
+    return renderer.compileAsync(scene,camera)
+   }finally{
+    renderer.setRenderTarget(target)
+    renderer.setMRT(outputs)
+   }
+  }
+  else if(renderer.backend.parallel)prepare=()=>view.compileAsync(renderer)
   let hdr=rgb.rgb
   depth=view.getTextureNode('depth')
   if(native&&!mobile){

@@ -161,8 +161,10 @@ h2{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b6c3d0;ma
 #load:has(#retry:not([hidden])) :is(#percent,#bar,#tips){display:none}
 #retry{background:#ffffff16;border:1px solid #ffffff24;font-size:13px;padding:10px 14px;margin:16px auto 0}
 @media(hover:hover){#retry:hover{background:#fff3}}
-#load.leaving{pointer-events:none;animation:arrive .76s cubic-bezier(.45,.04,.36,1) both}
-#load.leaving #model,#load.leaving .logo,#load.leaving #boot{animation:depart .44s ease-in both}
+#load.leaving{pointer-events:none;animation:arrive .5s cubic-bezier(.45,.04,.36,1) both}
+#load.leaving #model,#load.leaving .logo,#load.leaving #boot{animation:depart .32s ease-in both}
+html[data-profile="mobile"] #load.leaving{animation-duration:.32s}
+html[data-profile="mobile"] #load.leaving :is(#model,.logo,#boot){animation-duration:.22s}
 @keyframes arrive{0%{opacity:1}100%{opacity:0}}
 @keyframes depart{to{opacity:0;transform:translateY(-6px)}}
 @keyframes appear{from{opacity:0}}
@@ -212,7 +214,7 @@ h2{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b6c3d0;ma
 }
 @media(prefers-reduced-motion:reduce){
  #load.leaving #model,#load.leaving .logo,#load.leaving #boot{animation:none}
- #load.leaving{animation-duration:.16s}
+ #load.leaving,html[data-profile="mobile"] #load.leaving{animation-duration:.16s}
  #flag,#beacons .caption,#beacons button i,#bar div{transition:none}
 }
 #toast{position:fixed;top:calc(max(var(--pad),env(safe-area-inset-top)) + 67px);left:50%;transform:translateX(-50%);text-align:center;font-size:13px;padding:9px 14px;opacity:0;transition:opacity .18s;pointer-events:none;max-width:80%}
@@ -241,28 +243,34 @@ h2{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b6c3d0;ma
 }
 @media(pointer:coarse),(max-width:640px){
  #hud{display:none}
+ :root{--stick-size:clamp(112px,33vw,128px);--jump-size:clamp(74px,21vw,82px);--run-size:clamp(62px,17.5vw,68px);--rest:max(18px,env(safe-area-inset-bottom))}
  #touch{display:block}
- #radar{bottom:calc(var(--bottom) + 79px);--open:min(100vw - var(--left) - var(--right),max(210px,calc((100vh - 208px)*2)),560px)}
+ #radar{bottom:calc(var(--rest) + var(--jump-size) + 10px);--open:min(100vw - var(--left) - var(--right),max(210px,calc((100vh - 208px)*2)),560px)}
  #radar:before{width:64px;height:66px;right:-11px;bottom:-10px;background:radial-gradient(#0b162344,transparent 70%)}
  #guide:not([hidden])~#touch,#menu:not([hidden])~#touch{visibility:hidden}
- #header,#actions{height:42px}
- #actions button{width:37px;height:37px}
- #loc{height:37px;font-size:12px;gap:7px;padding:0 8px}
+ #header,#actions{height:44px}
+ #actions button{width:44px;height:44px}
+ #actions{gap:2px}
+ #loc{height:44px;max-width:calc(100vw - var(--left) - var(--right) - 177px);font-size:12px;gap:7px;padding:0 8px}
  #toast{top:calc(var(--top) + 54px)}
  #menu button{min-height:44px}
- #knob{width:40px;height:40px}
- #stick,.thumb{bottom:max(18px,env(safe-area-inset-bottom))}
- #stick{left:var(--left);width:103px;height:103px}
- .thumb{right:var(--right)}
- .thumb#boost{right:calc(var(--right) + 76px);bottom:max(20px,env(safe-area-inset-bottom))}
+ #loc svg{flex:none}
+ #zone{overflow:hidden;text-overflow:ellipsis}
+ #knob{width:40%;height:40%}
+ #stick,.thumb{bottom:var(--rest);border-radius:50%}
+ #stick{left:var(--left);width:var(--stick-size);height:var(--stick-size)}
+ .thumb{right:var(--right);width:var(--jump-size);height:var(--jump-size);font-weight:550;font-size:15px}
+ .thumb#boost{right:calc(var(--right) + var(--jump-size) + 12px);bottom:calc(var(--rest) + 3px);width:var(--run-size);height:var(--run-size)}
+ #robots button,#guide [role=switch]{min-height:44px}
+ #map{width:46px;height:46px}
 }
-@media(max-width:400px){#full{display:none}#actions button{width:34px}#loc{padding:0 6px}}
+@media(max-width:400px){#full{display:none}#loc{padding:0 6px;max-width:calc(100vw - var(--left) - var(--right) - 132px)}}
 @media(max-width:339px){#speed{font-size:10px}#loc{gap:4px}}
 @media(max-height:485px) and (orientation:landscape){
  #radar{--open:min(45vw,calc(100vh - 74px))}
  #readout{bottom:7px;left:10px}
 }
-@media(max-height:485px) and (orientation:landscape) and (pointer:coarse){#radar{--open:min(55vw,max(202px,calc((100vh - 202px)*2)))}#chart{right:12px}}
+@media(max-height:485px) and (orientation:landscape) and (pointer:coarse){#radar{--open:min(55vw,max(202px,calc((100vh - var(--rest) - var(--top) - 186px)*2)))}#chart{right:12px}}
 @media(max-width:360px){#loc .badge{width:20px;height:20px}#actions{gap:0}}
 @media(max-height:320px){#readout #speed{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before{transition:none!important}}
@@ -274,9 +282,9 @@ h2{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b6c3d0;ma
 #exchange strong{font-weight:610}
 @media(hover:hover){#exchange:hover{background:#1e2b36f5}}
 .hide #exchange,#menu:not([hidden])~#exchange,#guide:not([hidden])~#exchange{display:none}
-#burst{bottom:calc(99px + env(safe-area-inset-bottom));right:calc(var(--right) + 70px);height:51px;width:51px}
+#burst{bottom:calc(var(--rest) + var(--run-size) + 15px);right:calc(var(--right) + var(--jump-size));height:60px;width:60px}
 @media(pointer:coarse),(max-width:640px){
- #exchange{bottom:calc(150px + env(safe-area-inset-bottom))}
+ #exchange{bottom:calc(var(--rest) + var(--run-size) + 85px)}
  #exchange kbd{display:none}
  #radar.large~#exchange{display:none}
 }
@@ -285,7 +293,7 @@ h2{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b6c3d0;ma
 }
 #jumpKey{position:relative}
 #jumpKey:after,#leap:after{content:"";position:absolute;bottom:1px;left:0;right:0;height:2px;background:linear-gradient(90deg,#c9f556 var(--power,0%),transparent var(--power,0%));border-radius:2px}
-#leap.coil{font-size:12px;line-height:14px;padding:0 9px 3px}
+#leap.coil{font-size:14px;line-height:16px;padding:0 9px 3px}
 #leap:after{bottom:12px;left:12px;right:12px;height:3px}
 #dashHint.cool,#burst.cool{opacity:.46}
 </style></head>
@@ -871,9 +879,9 @@ h2{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b6c3d0;ma
 <script type="application/octet-stream" id="foley"></script>
 <script type="application/octet-stream" id="soundtrack"></script>
 <script type="application/octet-stream" id="lookout"></script>
-<script type="importmap">{"imports":{"motion-core":"/assets/motion-core-61ba0df005b05991.js","three/webgpu":"/assets/three-webgpu-fd16339702c3e9f7.js","motion-geometry":"/assets/motion-geometry-843e552772c86661.js","three/addons/loaders/GLTFLoader.js":"/assets/three-addons-loaders-GLTFLoader-2d5853f572ae5205.js","three/addons/libs/meshopt_decoder.module.js":"/assets/three-addons-libs-meshopt_decoder.module-784315b6959c8545.js","three/tsl":"/assets/three-tsl-d1da99ed9d68cf5e.js","three/addons/geometries/RoundedBoxGeometry.js":"/assets/three-addons-geometries-RoundedBoxGeometry-61730a36326acd0d.js","motion-noise":"/assets/motion-noise-dd1f3c42c1bc9fa1.js","three/addons/tsl/display/DenoiseNode.js":"/assets/three-addons-tsl-display-DenoiseNode-4f5199c932357ba5.js","@dimforge/rapier3d-compat":"/assets/dimforge-rapier3d-compat-bce2c762b440101e.js","motion-profile":"/assets/motion-profile-4f54f80cf4efab4b.js","motion-crew":"/assets/motion-crew-1002ef1374c15927.js","motion-actor":"/assets/motion-actor-ac1c9b76478c37ad.js","motion-foam":"/assets/motion-foam-a0240f423678c0ae.js","motion-balls":"/assets/motion-balls-0fba64c9f49ed907.js","motion-crash":"/assets/motion-crash-3be62b85417932ab.js","motion-cones":"/assets/motion-cones-eeb5a823319c1af7.js","motion-holiday":"/assets/motion-holiday-8e3ec61b922e8e77.js","motion-props":"/assets/motion-props-575ff7146b053bb6.js","motion-course":"/assets/motion-course-85a6790744bd4e8d.js","motion-gallery":"/assets/motion-gallery-fdbda2dbaf5182ad.js","motion-monitors":"/assets/motion-monitors-0c32d3bcbfe60352.js","motion-visibility":"/assets/motion-visibility-fbf5f188779887a6.js","motion-light":"/assets/motion-light-61932971b6249854.js","motion-screens":"/assets/motion-screens-1e8bb71585c52e23.js","motion-minimap":"/assets/motion-minimap-0927b6d3e19a8bab.js","motion-sound":"/assets/motion-sound-5850b5c86aa73bee.js","motion-app":"/assets/motion-app-a7b1721d2e90a869.js","motion-tracking":"/assets/motion-tracking-88ac977ecf4c6dd5.js","three/addons/tsl/display/FXAANode.js":"/assets/three-addons-tsl-display-FXAANode-fc6050ed5c728c5e.js"}}</script>
-<link rel="modulepreload" href="/assets/motion-app-a7b1721d2e90a869.js">
-<script type="application/json" id="packages">{"desktop":{"chunks":[{"offset":0,"bytes":6291456,"url":"/assets/desktop-hall-ac5ddcbe0798b5d0.bin"},{"offset":6291456,"bytes":6291456,"url":"/assets/desktop-hall-58a3541db07374db.bin"},{"offset":12582912,"bytes":6291456,"url":"/assets/desktop-hall-2f15573fdd9fabc2.bin"},{"offset":18874368,"bytes":6291456,"url":"/assets/desktop-hall-dd0d36dde33ea3ce.bin"},{"offset":25165824,"bytes":6291456,"url":"/assets/desktop-hall-9b16c818bc903c7f.bin"},{"offset":31457280,"bytes":6291456,"url":"/assets/desktop-hall-6916bd4ffe9d5a6f.bin"},{"offset":37748736,"bytes":6291456,"url":"/assets/desktop-hall-9fa846baa8c90008.bin"},{"offset":44040192,"bytes":6291456,"url":"/assets/desktop-hall-ecd54ced0ffced41.bin"},{"offset":50331648,"bytes":6291456,"url":"/assets/desktop-hall-a66c01be8268e634.bin"},{"offset":56623104,"bytes":2347676,"url":"/assets/desktop-hall-dbff3e8ba828f9bc.bin"}],"blocks":[{"id":"rig","bytes":1114360,"url":"/assets/rig-64b87e1146ae8a1e.bin"},{"id":"foley","bytes":828855,"url":"/assets/foley-507e9f8ee27a369a.bin"},{"id":"radiance","bytes":8715943,"url":"/assets/radiance-e415d758ac1f8706.bin"},{"id":"soundtrack","bytes":3308040,"url":"/assets/soundtrack-393b513fc9c75a5a.bin"}],"size":58970780,"video":"/assets/lookout-989d2ce786d6bddd.mp4","surfaces":[{"images":[8,9,10,13,14,18,19,20,23,24,25,26,27,30,31,32,33,35,36],"bytes":4441979,"url":"/assets/desktop-surfaces-3ee2e1738a885c6e.bin"},{"images":[37,38,39,40,41],"bytes":4540475,"url":"/assets/desktop-surfaces-f637187ce5d8ae5c.bin"},{"images":[42,43,46,47,48,49,50,51],"bytes":5099182,"url":"/assets/desktop-surfaces-bfe71c08947b0869.bin"},{"images":[52,53,54,55,56,57,58,59,60,64,65,66,67],"bytes":5058608,"url":"/assets/desktop-surfaces-c5b3d78aacc99b27.bin"},{"images":[68,69,70,71,73],"bytes":1622711,"url":"/assets/desktop-surfaces-7a0fbba01f5e0319.bin"}]},"mobile":{"chunks":[{"offset":0,"bytes":6291456,"url":"/assets/mobile-hall-166b4efdb505a577.bin"},{"offset":6291456,"bytes":6291456,"url":"/assets/mobile-hall-6f53b15c1523664f.bin"},{"offset":12582912,"bytes":6291456,"url":"/assets/mobile-hall-ed86b63ffde1512c.bin"},{"offset":18874368,"bytes":6291456,"url":"/assets/mobile-hall-79fdaaaa84269ca7.bin"},{"offset":25165824,"bytes":6291456,"url":"/assets/mobile-hall-ec1a8d5d749e6f57.bin"},{"offset":31457280,"bytes":6291456,"url":"/assets/mobile-hall-a71fe58c23c551be.bin"},{"offset":37748736,"bytes":1351268,"url":"/assets/mobile-hall-b9a29b6d05f5bf3f.bin"}],"blocks":[{"id":"rig","bytes":1114360,"url":"/assets/rig-64b87e1146ae8a1e.bin"},{"id":"foley","bytes":415159,"url":"/assets/foley-4962ce6afba2bffd.bin"},{"id":"radiance","bytes":3427696,"url":"/assets/radiance-f450e451325a9931.bin"},{"id":"soundtrack","bytes":3308040,"url":"/assets/soundtrack-393b513fc9c75a5a.bin"}],"size":39100004,"video":null,"surfaces":[]}}</script>
+<script type="importmap">{"imports":{"motion-core":"/assets/motion-core-61ba0df005b05991.js","three/webgpu":"/assets/three-webgpu-fd16339702c3e9f7.js","motion-geometry":"/assets/motion-geometry-843e552772c86661.js","three/addons/loaders/GLTFLoader.js":"/assets/three-addons-loaders-GLTFLoader-2d5853f572ae5205.js","three/addons/libs/meshopt_decoder.module.js":"/assets/three-addons-libs-meshopt_decoder.module-784315b6959c8545.js","three/tsl":"/assets/three-tsl-d1da99ed9d68cf5e.js","three/addons/geometries/RoundedBoxGeometry.js":"/assets/three-addons-geometries-RoundedBoxGeometry-61730a36326acd0d.js","motion-noise":"/assets/motion-noise-dd1f3c42c1bc9fa1.js","three/addons/tsl/display/DenoiseNode.js":"/assets/three-addons-tsl-display-DenoiseNode-4f5199c932357ba5.js","@dimforge/rapier3d-compat":"/assets/dimforge-rapier3d-compat-bce2c762b440101e.js","motion-profile":"/assets/motion-profile-4f54f80cf4efab4b.js","motion-crew":"/assets/motion-crew-1002ef1374c15927.js","motion-actor":"/assets/motion-actor-ac1c9b76478c37ad.js","motion-foam":"/assets/motion-foam-a0240f423678c0ae.js","motion-balls":"/assets/motion-balls-0fba64c9f49ed907.js","motion-crash":"/assets/motion-crash-3be62b85417932ab.js","motion-cones":"/assets/motion-cones-eeb5a823319c1af7.js","motion-holiday":"/assets/motion-holiday-249ab9d25f427230.js","motion-props":"/assets/motion-props-575ff7146b053bb6.js","motion-course":"/assets/motion-course-85a6790744bd4e8d.js","motion-gallery":"/assets/motion-gallery-fdbda2dbaf5182ad.js","motion-monitors":"/assets/motion-monitors-0c32d3bcbfe60352.js","motion-visibility":"/assets/motion-visibility-fbf5f188779887a6.js","motion-light":"/assets/motion-light-4b49b29f04232273.js","motion-screens":"/assets/motion-screens-1e8bb71585c52e23.js","motion-minimap":"/assets/motion-minimap-0927b6d3e19a8bab.js","motion-sound":"/assets/motion-sound-5850b5c86aa73bee.js","motion-app":"/assets/motion-app-5bf463717db817e3.js","motion-tracking":"/assets/motion-tracking-88ac977ecf4c6dd5.js","three/addons/tsl/display/FXAANode.js":"/assets/three-addons-tsl-display-FXAANode-fc6050ed5c728c5e.js"}}</script>
+<link rel="modulepreload" href="/assets/motion-app-5bf463717db817e3.js">
+<script type="application/json" id="packages">{"desktop":{"chunks":[{"offset":0,"bytes":6291456,"url":"/assets/desktop-hall-ac5ddcbe0798b5d0.bin"},{"offset":6291456,"bytes":6291456,"url":"/assets/desktop-hall-58a3541db07374db.bin"},{"offset":12582912,"bytes":6291456,"url":"/assets/desktop-hall-2f15573fdd9fabc2.bin"},{"offset":18874368,"bytes":6291456,"url":"/assets/desktop-hall-dd0d36dde33ea3ce.bin"},{"offset":25165824,"bytes":6291456,"url":"/assets/desktop-hall-9b16c818bc903c7f.bin"},{"offset":31457280,"bytes":6291456,"url":"/assets/desktop-hall-6916bd4ffe9d5a6f.bin"},{"offset":37748736,"bytes":6291456,"url":"/assets/desktop-hall-9fa846baa8c90008.bin"},{"offset":44040192,"bytes":6291456,"url":"/assets/desktop-hall-ecd54ced0ffced41.bin"},{"offset":50331648,"bytes":6291456,"url":"/assets/desktop-hall-a66c01be8268e634.bin"},{"offset":56623104,"bytes":2347676,"url":"/assets/desktop-hall-dbff3e8ba828f9bc.bin"}],"blocks":[{"id":"rig","bytes":1114360,"url":"/assets/rig-64b87e1146ae8a1e.bin"},{"id":"foley","bytes":828855,"url":"/assets/foley-507e9f8ee27a369a.bin"},{"id":"radiance","bytes":6353037,"url":"/assets/radiance-e0b4957e19c269a3.bin"},{"id":"soundtrack","bytes":3308040,"url":"/assets/soundtrack-393b513fc9c75a5a.bin"}],"size":58970780,"video":"/assets/lookout-989d2ce786d6bddd.mp4","surfaces":[{"images":[8,9,10,13,14,18,19,20,23,24,25,26,27,30,31,32,33,35,36],"bytes":4441979,"url":"/assets/desktop-surfaces-3ee2e1738a885c6e.bin"},{"images":[37,38,39,40,41],"bytes":4540475,"url":"/assets/desktop-surfaces-f637187ce5d8ae5c.bin"},{"images":[42,43,46,47,48,49,50,51],"bytes":5099182,"url":"/assets/desktop-surfaces-bfe71c08947b0869.bin"},{"images":[52,53,54,55,56,57,58,59,60,64,65,66,67],"bytes":5058608,"url":"/assets/desktop-surfaces-c5b3d78aacc99b27.bin"},{"images":[68,69,70,71,73],"bytes":1622711,"url":"/assets/desktop-surfaces-7a0fbba01f5e0319.bin"}]},"mobile":{"chunks":[{"offset":0,"bytes":6291456,"url":"/assets/mobile-hall-bfb26923d3349e1b.bin"},{"offset":6291456,"bytes":6291456,"url":"/assets/mobile-hall-faa82c0e6e9f425c.bin"},{"offset":12582912,"bytes":6291456,"url":"/assets/mobile-hall-67abc130cceaa59b.bin"},{"offset":18874368,"bytes":6291456,"url":"/assets/mobile-hall-70776bee119a9e4f.bin"},{"offset":25165824,"bytes":2240452,"url":"/assets/mobile-hall-e9912ffdac6cd5b5.bin"}],"blocks":[{"id":"rig","bytes":1114360,"url":"/assets/rig-64b87e1146ae8a1e.bin"},{"id":"foley","bytes":415159,"url":"/assets/foley-4962ce6afba2bffd.bin"},{"id":"radiance","bytes":2636350,"url":"/assets/radiance-fd42279d52c56064.bin"},{"id":"soundtrack","bytes":3308040,"url":"/assets/soundtrack-393b513fc9c75a5a.bin"}],"size":27406276,"video":null,"surfaces":[{"images":[6,7,11,12,16,17,18,21,22,23,25,28,29,30,31,32,33,34,35,36,37,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,62,63,64,65,66,67,68,69,72,74,75,76,77,78],"bytes":3861830,"url":"/assets/mobile-surfaces-7b75859db6387685.bin"}]}}</script>
 <script type="module">
 // Choose once before fetching any models, textures or profile-specific modules.
 const byId=id=>document.getElementById(id)
@@ -976,8 +984,9 @@ async function loadGame(){
  const {chunks,blocks,video,size,surfaces}=JSON.parse(byId('packages').textContent)[profile]
  byId('packages').remove()
  const music=blocks.find(j=>j.id==='soundtrack')
- const jobs=[...blocks.filter(j=>j!==music),...chunks]
- const total=jobs.reduce((n,j)=>n+j.bytes,0)
+ const light=blocks.find(j=>j.id==='radiance')
+ const jobs=[...blocks.filter(j=>j!==music&&j!==light),...chunks]
+ const total=jobs.reduce((n,j)=>n+j.bytes,light.bytes)
  let received=0,last=8
  function progress(delta){
   received+=delta
@@ -1017,7 +1026,10 @@ async function loadGame(){
  async function queue(){
   while(jobs.length)await read(jobs.shift())
  }
- await Promise.all(Array.from({length:profile==='mobile'?3:5},queue))
+ // Start the reflection probes as soon as their own data is complete.
+ // Reuse that download slot for geometry and keep the total bounded.
+ const lightReady=byId('radiance').ready=read(light)
+ await Promise.all([lightReady.then(queue),...Array.from({length:profile==='mobile'?2:4},queue)])
  if(new DataView(model.buffer).getUint32(8,true)!==size)throw Error('Incomplete model')
  if(surfaces.length)byId('asset').stream=streamSurfaces(surfaces)
  // Music can finish during GPU setup. Decode still waits for a user gesture.

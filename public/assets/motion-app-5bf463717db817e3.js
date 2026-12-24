@@ -9,7 +9,7 @@ import {mrt,vec4,uv,uniform,materialOpacity} from 'three/tsl'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {articulate,limit,approach,pipSprint} from 'motion-actor'
-import {roomLighting} from 'motion-light'
+import {prepareRoom,roomLighting} from 'motion-light'
 import {makeCourse,hallAnimation} from 'motion-course'
 const $=id=>document.getElementById(id)
 const {PI,sin,cos,min,max,hypot}=Math
@@ -144,7 +144,7 @@ const starts=[
  ['Button court','Fill three panels, then press red',-3.36,4.67,0,.281,3.06],
  ['Inclines','Six steps',9.63,5.303,0,.318,3.3],
  ['Jump line','Landing pads',8.18,-6.11,0,.525,3.34],
- ['Control room','Camera monitors',1.52,-6.866,PI/2,.395,1.438,2.55],
+ ['Control room',mobile?'Observation deck':'Camera monitors',1.52,-6.866,PI/2,.395,1.438,2.55],
  ['Foam pit','Jump over the orange cushion',23.09,-3.417,0,.38,2.69]
 ]
 function place(x,z){
@@ -207,6 +207,10 @@ async function start(){
  }
  resize();addEventListener('resize',resize)
  const init=renderer.init()
+ // The website streams lighting independently. The offline game has it
+ // embedded, so this work overlaps glTF parsing on either path.
+ let lighting=Promise.all([init,$('radiance').ready]).then(()=>prepareRoom(renderer))
+ lighting.catch(()=>{}) // observed below, or by the download retry path
  const ready=$('asset').ready
  if(ready){
   const [loaded]=await Promise.all([ready,init])
@@ -232,7 +236,8 @@ async function start(){
  file=null // release loader caches before compiling materials
  scene.add(world,player.root)
  message('Lighting the course…',41);await frame()
- const draw=await roomLighting(scene,world,player,renderer,camera)
+ const draw=await roomLighting(scene,world,player,renderer,camera,lighting)
+ lighting=null
  await yieldTask()
  player.crew.ready()
  const ground=makeCourse(world,mixer.swings,player.crew)
@@ -245,7 +250,7 @@ async function start(){
  const spot=softSpot(scene)
  const shade=spot(1.45,1.12,.395),feet=player.legs.map(()=>spot(.57,.31,.68))
  const renderMap=mapView()
- message('Lighting the course…',48);await frame()
+ message('Preparing materials…',48);await frame()
  const sound=gameEffects(player,ground)
  const sim=controller(player,ground,mixer,camera,el,shade,feet,renderMap,footmark(scene,camera,native&&!mobile),sound)
  sim.spawn(0);sim.step(1/60);updateScreens(0,camera,player.root.position)
@@ -263,34 +268,53 @@ async function start(){
  // Compile the ready materials first, then upload each streamed map at full
  // resolution. No mesh is drawn with an incomplete surface, even off camera.
  const boundary=stream?.order(jobs)??jobs.length
- let previous=48,batch=1
+ // Three creates the pipelines for a batch immediately, then waits for the
+ // driver. Keep several batches in flight without filling a phone's queue.
+ const pending=new Set()
+ let failure,previous=48,batch=1
+ function submit(){
+  const job=draw.prepare().catch(e=>{failure=e}).finally(()=>pending.delete(job))
+  pending.add(job)
+ }
  try{
   for(let i=0;i<jobs.length;){
    if(i===boundary&&!await stream.finish())return
    const end=min(i<boundary?boundary:jobs.length,i+batch)
    for(let j=i;j<end;j++)jobs[j][0].layers.mask=jobs[j][1]
    const start=performance.now()
-   // First initialize the pass, then let the browser link shaders while
-   // the loading map stays responsive. Still draw every batch to upload it.
-   if(i&&draw.prepare)await draw.prepare()
-   draw(true)
+   // One real draw creates the shadow map and the render targets. Native
+   // WebGPU can then prepare the rest without a full render per batch.
+   // On WebGL some drivers delay the expensive work until the first draw.
+   if(i&&native&&draw.prepare){
+    if(pending.size>=(mobile?8:12))await Promise.race(pending)
+    if(failure)throw failure
+    submit()
+   }else{
+    if(i&&draw.prepare)await draw.prepare()
+    draw(true)
+   }
    const cost=performance.now()-start
    for(let j=i;j<end;j++)jobs[j][0].layers.mask=0
    // Keep the main thread available for map clicks and background image reads.
-   if(native)batch=18
+   if(native){
+    const cap=mobile?32:18
+    batch=!i?cap:cost>110?max(6,Math.floor(batch*.6)):cost<50?min(cap,batch+6):batch
+   }
    else if(draw.prepare)batch=mobile?24:48
    else if(cost<16)batch=min(12,batch+2)
    else if(cost>34)batch=max(3,Math.floor(batch*.65))
    i=end
    const progress=48+Math.round(49*i/jobs.length)
    if(progress!==previous){
-    message(progress<82?'Lighting the course…':'Preparing camera views…',progress)
+    message(progress<94?'Preparing materials…':'Finishing the first frame…',progress)
     previous=progress
    }
+   // A frame already yields to input and paints the progress update.
    await frame()
-   if(cost>34)await yieldTask()
   }
   if(stream&&boundary===jobs.length&&!await stream.finish())return
+  await Promise.all(pending)
+  if(failure)throw failure
  }finally{
   for(const [mesh,mask] of jobs)mesh.layers.mask=mask
   for(const o of culled)o.frustumCulled=true
@@ -695,8 +719,10 @@ export function controller(player,ground,mixer,camera,el,shade,feet,renderMap,ma
  el.addEventListener('wheel',e=>{e.preventDefault();if(!first)distance=limit(distance*Math.exp(e.deltaY*(e.deltaMode?.035:.0011)),1.32,8.6)},{passive:false})
  function joystick(e){
   if(e.pointerId!==thumb)return
-  const b=stick.getBoundingClientRect(),x=e.clientX-b.x-b.width*.5,y=e.clientY-b.y-b.height*.5,r=max(34,hypot(x,y))
-  dx=x/r;dy=y/r;knob.style.transform='translate('+dx*34+'px,'+dy*34+'px)'
+  const b=stick.getBoundingClientRect(),x=e.clientX-b.x-b.width*.5,y=e.clientY-b.y-b.height*.5
+  // Keep the original throw for full speed. Let the thumb fill the larger pad.
+  const travel=b.width*.30,r=max(34,hypot(x,y))
+  dx=x/r;dy=y/r;knob.style.transform='translate('+dx*travel+'px,'+dy*travel+'px)'
   // Hide the bearing at centre without adding a movement dead zone.
   const directed=x*x+y*y>9
   if(directed)bearing.style.transform='rotate('+Math.atan2(y,x)+'rad)'

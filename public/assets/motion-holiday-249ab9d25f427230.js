@@ -84,19 +84,22 @@ class Batch{
   this.p.push(v.x,v.y,v.z);this.n.push(n.x,n.y,n.z)
   this.c.push(c.r,c.g,c.b);this.uv.push(u,t)
  }
- add(g,tint,uv){
+ add(g,tint,uv,transform){
   const a=this.p.length/3,v=V(),n=V()
   const {position:p,normal:q,uv:st}=g.attributes
   for(let i=0;i<p.count;i++){
    const u=uv?uv[0]+st.getX(i)*uv[2]:.99,t=uv?uv[1]+st.getY(i)*uv[3]:.99
-   this.vertex(v.fromBufferAttribute(p,i),n.fromBufferAttribute(q,i),tint,u,t)
+   v.fromBufferAttribute(p,i);n.fromBufferAttribute(q,i)
+   // Ornaments reuse a unit mesh. All transforms here have uniform scale.
+   if(transform){v.applyMatrix4(transform);n.transformDirection(transform)}
+   this.vertex(v,n,tint,u,t)
   }
   if(g.index)for(const i of g.index.array)this.ind.push(a+i)
   else for(let i=0;i<p.count;i++)this.ind.push(a+i)
  }
  quad(i){this.ind.push(i,i+1,i+2,i+1,i+3,i+2)}
  box(w,h,d,x,y,z,tint,bevel=.004,uv){
-  const geo=bevel?new RoundedBoxGeometry(w,h,d,1,bevel):new T.BoxGeometry(w,h,d)
+  const geo=bevel&&(!mobile||bevel>=.003)?new RoundedBoxGeometry(w,h,d,1,bevel):new T.BoxGeometry(w,h,d)
   this.add(geo.translate(x,y,z),tint,uv)
  }
  finish(root,name,material,shadow=true){
@@ -118,7 +121,9 @@ function texture(w,h,paint){
  return t
 }
 function parcels(scene,gifts){
- const map=texture(512,512,g=>{
+ const atlasSize=mobile?256:512
+ const map=texture(atlasSize,atlasSize,g=>{
+  g.scale(atlasSize/512,atlasSize/512)
   g.fillStyle='#fff';g.fillRect(0,0,512,512)
   for(let j=0;j<13;j++)for(let i=0;i<11;i++){
    const x=47*i+(j%2)*21,y=303+j*17
@@ -159,8 +164,9 @@ function parcels(scene,gifts){
   // Folded satin loops. Lay a narrow highlight along the curved selvage.
   for(const k of [-1,1]){
    const rot=.22+i*.14,scale=w/.45
-   for(let j=0;j<=24;j++){
-    const a=j*PI/24,u=sin(a),x=k*.134*u,z=k*.011*u
+   const segments=mobile?12:24
+   for(let j=0;j<=segments;j++){
+    const a=j*PI/segments,u=sin(a),x=k*.134*u,z=k*.011*u
     const y=.022+.026*u+.026*sin(2*a)
     const q=V(-.026*cos(a)-.052*cos(2*a),k*.134*cos(a),0).normalize().applyAxisAngle(up,rot)
     for(const s of [-1,1]){
@@ -220,7 +226,7 @@ function needles(rand){
 }
 function fir(root,rand){
  const sprays=new Batch(),wood=new Batch(),trim=new Batch(),lights=[]
- const rings=mobile?19:24
+ const rings=mobile?15:24
  const radial=(a,d,h)=>V(cos(a)*d,h,sin(a)*d)
  const reach=h=>.797*Math.pow(max(.012,(2.50-h)/2.30),.782)
  // Record real attachment points on each spray. Pick a free tip close
@@ -254,16 +260,16 @@ function fir(root,rand){
   const len=r*(.87+.16*rand()),bend=(rand()-.5)*.09
   const point=t=>radial(a+bend*t,t*len,h+len*(.13-.36*t+.20*t*t))
   const tone=.73+rand()*.32
-  const count=max(2,Math.round((mobile?5.5:7)*len))
+  const count=max(2,Math.round((mobile?4.75:7)*len))
   for(let j=0;j<count;j++){
    const t=.09+.78*j/count
    const centre=point(t)
    for(const k of [-1,1]){
     const l=(.34+.18*rand())*len*(1-.37*t)
     const s=radial(a+k*(.44+rand()*.72),l,l*(rand()*.38-.17))
-    spray(centre,s,l*(.58+.21*rand()),(rand()-.5)*1.2,tone*(.62+.51*t))
+    spray(centre,s,l*((mobile?.69:.58)+.21*rand()),(rand()-.5)*1.2,tone*(.62+.51*t))
     if(t>.37)pin(centre,s,.87)
-    if(j%2===0)spray(centre,radial(a+k*.5,l*.72,l*.48),l*.59,k*.99,tone)
+    if(j%(mobile?3:2)===0)spray(centre,radial(a+k*.5,l*.72,l*.48),l*.59,k*.99,tone)
    }
    const stem=point(t+.44)
    spray(centre,stem.sub(centre),len*.29,rand()-.5,tone*.85)
@@ -304,8 +310,9 @@ function fir(root,rand){
  drum(.24,.24,.155,.018,brass)
  wood.finish(root,'Stand · brushed metal',new T.MeshStandardMaterial({vertexColors:true,metalness:.43,roughness:.45}))
  const baubles=[0xff5c0c,0xfffaf0,0xf57318,0xc8d8e5,0xff620d,0xfff9ef,0xc2d4e7]
- const orb=new T.SphereGeometry(1,mobile?10:14,mobile?7:9)
- const cap=new T.CylinderGeometry(.010,.013,.015,8)
+ const orb=new T.SphereGeometry(1,mobile?9:14,mobile?6:9)
+ const cap=new T.CylinderGeometry(.010,.013,.015,mobile?5:8)
+ const placement=new T.Matrix4()
  const occupied=[]
  function mount(target,drop,radius){
   let best=-1,score=.26**2
@@ -332,26 +339,26 @@ function fir(root,rand){
   const tip=mount(radial(a,reach(h)*1.045,h+drop),drop,radius+.034)
   if(!tip)continue
   const p=tip.clone();p.y-=drop
-  trim.add(orb.clone().scale(radius,radius,radius).translate(p.x,p.y,p.z),color(baubles[i%7]))
-  trim.add(cap.clone().translate(p.x,p.y+radius+.004,p.z),brass)
+  trim.add(orb,color(baubles[i%7]),null,placement.makeScale(radius,radius,radius).setPosition(p))
+  trim.add(cap,brass,null,placement.makeTranslation(p.x,p.y+radius+.004,p.z))
   const link=drop-radius-.009
   trim.add(new T.CylinderGeometry(.0013,.0013,link+.005,5).translate(p.x,tip.y-link/2,p.z),brass)
  }
  // Feed the cable inside the boughs. Only the green sockets emerge.
- const socket=new T.CylinderGeometry(.0064,.008,.015,6)
+ const socket=new T.CylinderGeometry(.0064,.008,.015,mobile?4:6)
  const green=color(0x193321)
  let previous
  for(let i=0;i<=480;i++){
   const t=i/480,a=t*PI*16,h=.26+2.04*t+.033*cos(a*2+.3)
   const target=radial(a,reach(h)*1.01,h)
-  if(previous&&target.distanceToSquared(previous)<.11**2)continue
+  if(previous&&target.distanceToSquared(previous)<(mobile?.138:.11)**2)continue
   previous=target
   const p=mount(target,0,.045)
   if(!p)continue
   const axis=radial(a,.85,.18+rand()*.82).normalize()
   const q=new T.Quaternion().setFromUnitVectors(up,axis)
   const base=p.clone().addScaledVector(axis,.004)
-  trim.add(socket.clone().applyQuaternion(q).translate(base.x,base.y,base.z),green)
+  trim.add(socket,green,null,placement.makeRotationFromQuaternion(q).setPosition(base))
   lights.push({p:p.clone().addScaledVector(axis,.02),q,phase:rand()*6.28})
  }
  // Tint just the needles nearest a lens once, in local coordinates.
@@ -436,7 +443,7 @@ function lighting(root,lights){
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
  let last=-1
  return (time,camera)=>{
-  if(last>=0&&(still||time-last<.083||camera.position.distanceToSquared(root.position)>20*20))return
+  if(last>=0&&(still||time-last<(mobile?.15:.083)||camera.position.distanceToSquared(root.position)>(mobile?144:400)))return
   for(let i=0;i<lights.length;i++){
    const {phase}=lights[i]
    const l=2.65+.32*sin(phase+time*1.65)+1.36*max(0,sin(time*1.83+phase*7))**8
