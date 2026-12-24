@@ -1,6 +1,8 @@
 # Motion Lab
 
-![Pip 07 on the sprint lane at Motion Lab](public/motion-lab.jpg)
+**[Play Motion Lab in your browser →](https://motion-lab-3d.netlify.app/)** · Desktop and mobile
+
+[![Pip 07 on the sprint lane at Motion Lab](public/motion-lab.jpg)](https://motion-lab-3d.netlify.app/)
 
 A browser game by [Ian Curtis](https://github.com/icurtis1). Take three little robots through a training hall built for running, jumping, balancing and occasionally knocking everything over.
 
