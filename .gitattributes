@@ -1,0 +1,13 @@
+* text=auto eol=lf
+public/assets/* -text
+*.bin binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+*.ico binary
+public/assets/three-*.js linguist-vendored
+public/assets/dimforge-*.js linguist-vendored
+public/assets/motion-core-*.js linguist-vendored
+public/assets/motion-geometry-*.js linguist-vendored
+public/assets/motion-noise-*.js linguist-vendored
+SOURCE.md linguist-generated

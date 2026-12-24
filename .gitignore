@@ -1,0 +1,24 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.netlify/
+*.pem
+*.key
+
+# Development and checks
+node_modules/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Authoring files stay outside the web release
+*.blend
+*.blend[0-9]*
+*.glb
+*.wav
