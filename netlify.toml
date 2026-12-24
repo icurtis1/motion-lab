@@ -1,0 +1,6 @@
+[build]
+  command = "node set-origin.mjs"
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "22"

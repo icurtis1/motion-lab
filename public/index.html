@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Motion Lab</title>
+<meta name="description" content="Take Pip, Racer and Frog through a robot training hall. Sprint through a breakaway wall, balance on moving platforms and tackle the Gauntlet.">
+<meta name="theme-color" content="#101c27">
+<link rel="canonical" href="/">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Motion Lab">
+<meta property="og:title" content="Motion Lab">
+<meta property="og:description" content="Run, jump and explore a 3D robot training hall with Pip, Racer and Frog. Play in your browser.">
+<meta property="og:url" content="/">
+<meta property="og:image" content="/motion-lab.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pip 07 smiles beside the orange Motion Lab stripes on the sprint lane.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Motion Lab">
+<meta name="twitter:description" content="Run, jump and explore a 3D robot training hall with Pip, Racer and Frog. Play in your browser.">
+<meta name="twitter:image" content="/motion-lab.jpg">
+<meta name="twitter:image:alt" content="Pip 07 smiles beside the orange Motion Lab stripes on the sprint lane.">
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#fafafa;color-scheme:dark;--accent:#ff6b23;--pad:clamp(14px,1.7vw,26px);--glass:linear-gradient(115deg,#16212aed,#10171de6);--top:max(var(--pad),env(safe-area-inset-top));--bottom:max(var(--pad),env(safe-area-inset-bottom));--left:max(var(--pad),env(safe-area-inset-left));--right:max(var(--pad),env(safe-area-inset-right))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img,svg,canvas,button{-webkit-user-drag:none}
+body{margin:0;background:#12181e;overflow:hidden;touch-action:none}
+button{border:0;background:none;cursor:pointer;color:inherit;font:inherit;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;transition:background .16s}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(hover:hover){button:hover{background:#ffffff14}}
+button:focus-visible,button[aria-pressed=true]{background:#ffffff18}
+svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#screen,#visual{width:100%;height:100%;position:fixed;inset:0}#visual{cursor:grab;outline:none;display:block}#visual:active{cursor:grabbing}
+.glass{background:var(--glass);box-shadow:0 2px 10px #08131e25,inset 0 0 0 1px #ffffff21;backdrop-filter:blur(13px);border-radius:11px}
+#header,#actions{position:fixed;top:calc(var(--top) - 5px);display:flex;align-items:center;height:40px;isolation:isolate}
+#header{left:calc(var(--left) - 7px)}
+#actions{right:calc(var(--right) - 8px);gap:4px}
+#header:before,#actions:before{content:'';position:absolute;z-index:-1;top:calc(5px - var(--top));width:calc(100% + 145px);height:calc(var(--top) + 90px);background:linear-gradient(#07111bd6,#050f18a6 35%,transparent);mask-image:linear-gradient(90deg,#000 60%,transparent);pointer-events:none}
+#header:before{left:calc(7px - var(--left))}
+#actions:before{right:calc(8px - var(--right));transform:scaleX(-1)}
+#header button,#actions button{color:white;position:relative;background:none;text-shadow:0 1px 4px #030b14aa}
+#header button>svg,#actions svg{filter:drop-shadow(0 1px 2px #03091188)}
+.logo{display:flex;align-items:center;font-weight:640;gap:10px;letter-spacing:-.3px;white-space:nowrap}
+.logo svg{width:24px;stroke:none;fill:var(--accent)}
+#loc{height:39px;padding:0 7px;gap:9px;font-size:14px;letter-spacing:-.12px;font-weight:570;white-space:nowrap}
+#loc .badge{width:25px;height:25px;stroke-width:1.9}
+#loc .chev{width:13px;height:13px;stroke-width:2.4;transition:transform .18s}
+#loc[aria-expanded=true] .chev{transform:rotate(180deg)}
+#actions button{width:38px;height:40px}
+#actions svg{width:23px;height:23px;stroke-width:2;transition:transform .14s}
+#actions #cam svg,#actions #help svg{width:25px;height:25px}
+#actions button:after{content:'';position:absolute;bottom:1px;width:10px;height:2px;border-radius:1px;transform:skew(-24deg) scaleX(0);background:#ff7c30;transition:transform .16s}
+#actions button[aria-pressed=true]:after{transform:skew(-24deg) scaleX(1)}
+.hot{stroke:#ff863e}
+#actions .tip{visibility:hidden;opacity:0;position:absolute;top:calc(100% + 5px);display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500;letter-spacing:.03px;white-space:nowrap;pointer-events:none;background:#101b23f2;border-radius:7px;box-shadow:inset 0 0 0 1px #ffffff20,0 3px 10px #06121b26;padding:6px 7px 6px 10px;transition:opacity .12s}
+#actions .tip kbd{font-size:10px;height:17px;min-width:17px}
+#full .tip,#help .tip{right:6px}
+@media(hover:hover){
+ #actions button:hover svg{transform:translateY(-1px)}
+ #actions button:hover:after{transform:skew(-24deg) scaleX(1)}
+ #actions button:is(:hover,:focus-visible):not(:active) .tip{visibility:visible;opacity:1;transition-delay:.35s}
+ #actions:has(#help[aria-pressed=true]) button .tip{display:none}
+ #loc:hover .chev{color:#ff8845}
+}
+#actions button:active svg{transform:scale(.91)}
+#cam[aria-pressed=true] .camera,#cam:not([aria-pressed=true]) .eye,:fullscreen #full .expand,:not(:fullscreen):root #full .shrink{display:none}
+kbd{font:550 11px -apple-system,BlinkMacSystemFont,system-ui;box-shadow:inset 0 0 0 1px #ffffff36;border-radius:4px;display:inline-grid;min-width:20px;height:20px;place-items:center;padding:0 5px;background:#ffffff0b}
+#radar{--open:min(600px,calc(50vw - var(--right) - 28px),calc((100vh - 146px)*2));position:fixed;right:calc(var(--right) - 8px);bottom:calc(var(--bottom) - 9px);width:42px;height:42px;isolation:isolate}
+#radar:before{content:"";position:absolute;pointer-events:none;bottom:calc(9px - var(--bottom));right:calc(8px - var(--right));width:140px;height:130px;background:radial-gradient(ellipse at right bottom,#091421c4,#08131e70 40%,transparent 73%)}
+#map{position:absolute;inset:0;width:42px;height:42px;background:none}
+#map svg{width:26px;height:26px;stroke-width:1.8;filter:drop-shadow(0 1px 2px #041018a8);transition:transform .18s}
+@media(hover:hover){#map:hover svg{transform:translateY(-1px)}}
+#radar.large #map svg{transform:translateY(-2px)}
+#map .route{transition:fill .19s}
+#map[aria-pressed=true] .route{fill:#ff7d3645}
+#chart{position:absolute;right:8px;bottom:47px;width:var(--open);aspect-ratio:2 / 1;isolation:isolate;background:radial-gradient(ellipse at center,#1c3140f7,#101c27f7);box-shadow:0 8px 30px #06152345,inset 0 0 0 1px #cde8f12b;border-radius:14px;transform-origin:calc(100% - 13px) calc(100% + 26px);
+ visibility:hidden;pointer-events:none;opacity:0;transform:translateY(8px) scale(.72);
+ transition:transform .27s cubic-bezier(.38,0,.4,1),opacity .205s ease-in-out .025s,visibility 0s linear .27s}
+#radar.large #chart{visibility:visible;pointer-events:auto;opacity:1;transform:translateY(0) scale(1);
+ transition:transform .39s cubic-bezier(.19,.82,.23,1),opacity .22s ease-out,visibility 0s}
+#chart:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle,#8eb4cd23 .8px,transparent 1px) 50% 50%/15px 15px}
+#chart:after{content:"";position:absolute;bottom:-10px;right:0;width:60px;height:12px}
+#cutaway{width:98%;aspect-ratio:896/431;position:absolute;display:block;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#cutaway img{display:block;width:100%;height:auto}
+.arrow,#destination{position:absolute;translate:-50% -50%;display:grid;place-items:center}
+.arrow{width:17px;height:17px;background:#ff681e;border:1.5px solid white;border-radius:100%;box-shadow:0 0 0 2px #14212bc9,0 0 0 5px #ff6d2942}
+.arrow svg{width:12px;height:12px;fill:white;stroke:none;transform:rotate(var(--bearing))}
+#destination{width:14px;height:14px;border-radius:100%;background:#f3fbff;border:3px solid #152531;box-shadow:0 0 0 2px #fffe}
+#destination span{position:absolute;bottom:19px;background:#101921fa;box-shadow:0 3px 8px #0004;border-radius:6px;padding:5px 9px;color:#fff;white-space:nowrap;font-size:12px;font-weight:550}
+#destination span:after{content:"";position:absolute;width:7px;height:7px;bottom:-3px;left:calc(50% - 3px);transform:rotate(45deg);background:#101921}
+#readout,#pick{position:absolute;align-items:center;display:flex;gap:7px;white-space:nowrap;font-size:12px;font-weight:530}
+#readout{bottom:15px;left:18px}
+#readout i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+#speed{margin-left:3px;color:#adc0cf;font:500 11px ui-monospace,monospace}
+#pick{top:7px;right:43px;height:33px;padding:0 9px;color:#eef6fe}
+#fold{position:absolute;right:7px;top:6px;width:34px;height:34px}
+#menu,#guide{position:fixed;left:var(--left);top:calc(var(--top) + 49px);width:min(316px,calc(100% - var(--left) - var(--right)));padding:9px;z-index:3;max-height:calc(100% - var(--top) - var(--bottom) - 48px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#111b23f5}
+@media(max-width:790px){body:has(#radar.large) #hud{visibility:hidden}}
+#menu{width:min(178px,calc(100% - var(--left) - var(--right)));top:calc(var(--top) + 46px);padding:5px;background:var(--glass)}
+#menu button{padding:0 10px;justify-content:space-between;width:100%;height:33px;font-size:13px;letter-spacing:-.1px;font-weight:480;color:#eef3f7}
+#menu button.current{background:#ffffff0e;color:white}
+#menu button.current:after{content:'';width:9px;height:4px;border:solid #ff8543;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#menu button:focus-visible{outline:1px solid #ffffff48;outline-offset:-1px;background:#ffffff19}
+@media(hover:hover){#menu button:hover{background:#ffffff1b}}
+#hud{position:fixed;left:var(--left);bottom:var(--bottom);display:flex;gap:16px;align-items:center;pointer-events:none;isolation:isolate;color:white;font-size:11.5px;font-weight:550;text-shadow:0 1px 3px #061019ce,0 0 6px #06101970}
+#hud:before{content:'';position:absolute;z-index:-1;inset:-60px -70px calc(-1 * var(--bottom)) calc(-1 * var(--left));background:linear-gradient(0deg,#06101b85,transparent);mask-image:linear-gradient(90deg,black 0 85%,transparent)}
+#hud span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+#hud kbd{font-size:10.5px;font-weight:550;min-width:19px;height:19px;background:#0a151f47;box-shadow:inset 0 0 0 1px #ffffff82,0 1px 2px #0b151d33;transition:box-shadow .1s}
+#hud kbd:last-of-type{margin-right:3px}
+#hud kbd.down{box-shadow:inset 0 0 0 1px #ffffffdc,inset 0 0 0 12px #ffffff15,0 1px 2px #0b151d33}
+#hud #mouse{background:none;box-shadow:none;padding:0;min-width:14px}
+#mouse svg{width:15px;height:19px;stroke-width:1.6;stroke-opacity:.78;filter:drop-shadow(0 1px 2px #0a1119a6)}
+#mouse.down svg{stroke-opacity:1;fill:#ffffff17}
+@media(max-width:960px){#hud{gap:11px}#hud #viewHint{display:none}}
+@media(max-width:840px){#hud span:nth-child(4){display:none}}
+h2{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b6c3d0;margin:8px 10px;font-weight:650}
+#guide{left:auto;right:var(--right);padding:16px 19px;font-size:13px}
+#guide [role=switch]{width:100%;justify-content:space-between;border-radius:0;border-top:1px solid #ffffff16;padding:8px 0}
+#guide [role=switch] i{width:30px;height:17px;padding:2px;border-radius:12px;background:#69747d}
+#guide [role=switch] i:after{display:block;content:"";height:13px;width:13px;border-radius:50%;background:white;transition:transform .14s ease-out}
+#guide [role=switch][aria-checked=true] i{background:var(--accent)}
+#guide [role=switch][aria-checked=true] i:after{transform:translateX(13px)}
+#guide h2{margin:3px 0 12px}#guide p{color:#bfccd4;line-height:1.5;margin-bottom:4px}#guide div{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #ffffff16}
+/* The cutaway starts before the large embedded model is read. */
+#load{position:fixed;inset:0;z-index:10;isolation:isolate;overflow:hidden;text-align:center;background:radial-gradient(ellipse 65% 65% at 50% 52%,#213749 0%,#101d29 67%,#0a111b 100%);--head:clamp(68px,17vh,172px);--foot:clamp(116px,22vh,210px);--mark:#ff7231}
+#load:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#bedcf126 .88px,transparent 1px) center/23px 23px;mask-image:radial-gradient(ellipse 68% 63%,#0002,#0009 56%,transparent)}
+#load .logo{position:absolute;top:calc(var(--head)*.63);left:50%;translate:-50% -50%;font-size:clamp(26px,4.65vh,52px);font-weight:670;letter-spacing:-.046em;gap:.31em;line-height:1;pointer-events:none}
+#load .logo svg{width:1.26em;height:.57em;fill:var(--mark)}
+#model{position:absolute;inset:var(--head) 0 var(--foot);outline:none;touch-action:none}
+#table{position:absolute;inset:-12% 0;width:100%;height:124%;pointer-events:none;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+#beacons{position:absolute;inset:0;pointer-events:none}
+#beacons button{position:absolute;left:0;top:0;translate:-50% -50%;width:36px;height:36px;pointer-events:auto;outline:none;background:none;border-radius:50%;touch-action:none}
+#beacons button i{width:11px;height:11px;background:#e2faff;border:2px solid #10334a;border-radius:50%;box-shadow:0 0 0 1px #ace7f1,0 0 0 3px #0b273a88;transition:background .18s,box-shadow .18s}
+#beacons button.preview i,#beacons button:focus-visible i{background:#fff7df;box-shadow:0 0 0 1.5px #ffad72,0 0 9px #ffad7280}
+#beacons button[aria-pressed=true]{z-index:1}
+#beacons button[aria-pressed=true] i{width:13px;height:13px;background:#fff4d8;border:3px solid #ff7226;box-shadow:0 0 0 1.5px #ffdfae,0 0 12px #ff782855}
+#beacons button:focus-visible{outline:2px solid white}
+#flag,#beacons .caption{position:absolute;left:0;top:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;width:max-content;translate:-50% -100%;z-index:2;gap:6px;color:#fff;transition:opacity .15s ease-out}
+#beacons .caption,#flag.away{opacity:0}
+#beacons .caption.show{opacity:1;transition-duration:.22s}
+#flag:after,#beacons .caption:after{content:"";height:var(--stem,18px);width:1.5px;background:linear-gradient(#ff914d,#ffbd8499);margin-top:-6px}
+#flag span,#beacons .caption span{font-size:13px;line-height:1;box-shadow:0 2px 12px #050d1777,inset 0 0 0 1px #ff975b;border-radius:7px;background:#17212df7;padding:9px 12px;font-weight:610;letter-spacing:-.01em;white-space:nowrap}
+#flag.compact #pip{display:none}
+#pip{display:none}
+#flag.preview span{box-shadow:0 2px 12px #050d1777,inset 0 0 0 1px #bcecff}
+#flag.preview:after{background:#bcecff}
+#flag.compact:after{height:11px}
+#pip{display:block;width:clamp(38px,6.9vh,74px);height:auto;stroke:none;filter:drop-shadow(0 4px 6px #0005)}
+#boot{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--foot)*.39);width:min(388px,78vw)}
+#tips{display:flex;justify-content:center;align-items:center;gap:1.6em;font-size:13px;color:#b7c9d8;font-weight:480;margin-bottom:clamp(15px,3.4vh,41px)}
+#tips span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#tips svg{width:18px;height:18px;color:#d3eaf5;stroke-width:1.65}
+#phase{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#dfebf1;font-size:14px;line-height:1.55;letter-spacing:-.015em}
+#percent{font:500 13px ui-monospace,monospace;color:#ff955b}
+#bar{height:4px;margin:11px 0 0;background:#c0e0ff21;border-radius:6px}
+#bar div{height:100%;transform-origin:left;transform:scaleX(.08);background:linear-gradient(90deg,#fb5b19,#ff9453);transition:transform .32s cubic-bezier(.22,.65,.39,1);border-radius:inherit;box-shadow:0 0 12px #ff793742}
+#load:has(#retry:not([hidden])) :is(#percent,#bar,#tips){display:none}
+#retry{background:#ffffff16;border:1px solid #ffffff24;font-size:13px;padding:10px 14px;margin:16px auto 0}
+@media(hover:hover){#retry:hover{background:#fff3}}
+#load.leaving{pointer-events:none;animation:arrive .76s cubic-bezier(.45,.04,.36,1) both}
+#load.leaving #model,#load.leaving .logo,#load.leaving #boot{animation:depart .44s ease-in both}
+@keyframes arrive{0%{opacity:1}100%{opacity:0}}
+@keyframes depart{to{opacity:0;transform:translateY(-6px)}}
+@keyframes appear{from{opacity:0}}
+@keyframes nod{0%,100%{transform:translateY(1px)}40%,57%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes blink{0%,31%,38%,100%{transform:scaleY(1)}34%,35%{transform:scaleY(.11)}}
+@media(prefers-reduced-motion:no-preference){
+ #load.exploring #pip{animation:nod 3.6s ease-in-out infinite}
+ #load.exploring #eyes{transform-origin:70px 71px;animation:blink 2.7s ease-in-out infinite}
+}
+#explore,#enterLab{font-weight:600;white-space:nowrap;border-radius:9px}
+#explore{height:36px;padding:0 13px;color:#e5f5ff;background:#173246;box-shadow:inset 0 0 0 1px #a0dbff47}
+@media(hover:hover){#explore:hover{background:#214459}}
+#explore[aria-pressed=true]{color:#ffccaa;background:#422b23;box-shadow:inset 0 0 0 1px #ff9059aa}
+#explore[aria-pressed=true] svg{color:inherit}
+#enterLab{height:40px;padding:0 22px;font-size:14px;color:#1e110b;background:#ff8246;margin:0 auto;gap:14px}
+@media(hover:hover){#enterLab:hover{background:#ff9c69}}
+#enterLab svg{stroke-width:2.2}
+#load:not(.exploring) #orbitTip,#load.exploring :is(#phase,#bar){display:none}
+#load.exploring #model{cursor:grab}
+#load.exploring #model:active{cursor:grabbing}
+#load.exploring #tips{margin-bottom:clamp(10px,2.1vh,25px)}
+#load:has(#retry:not([hidden])) #enterLab{display:none}
+/* Keep the map still while the browser prepares the first frame. */
+@media(prefers-reduced-motion:no-preference){
+ #load .logo,#boot,#model{animation:appear .42s ease-out both}
+}
+@media(max-width:660px){
+ #load{--head:14vh;--foot:20vh}
+ #load .logo{font-size:30px}
+ #tips{gap:1.1em;font-size:12px}
+ #explore{padding:0 10px}
+ #tips:has(#explore[aria-pressed=true]) #startTip{display:none}
+ #beacons button{width:31px;height:31px}#beacons button i{width:10px;height:10px}
+ #flag span,#beacons .caption span{font-size:12px;padding:7px 10px}
+ #pip{width:40px}
+}
+@media(max-height:560px){
+ #load{--head:13vh;--foot:21vh}
+ #load .logo{font-size:23px}
+ #boot{bottom:4vh;width:min(74vw,310px)}
+ #bar{margin-top:5px;height:3px}
+ #phase,#tips{font-size:12px}
+ #tips,#load.exploring #tips{margin-bottom:2vh}
+ #enterLab,#explore{height:30px}
+ #flag span,#beacons .caption span{font-size:11px;padding:6px 9px}
+ #pip{width:28px}
+}
+@media(prefers-reduced-motion:reduce){
+ #load.leaving #model,#load.leaving .logo,#load.leaving #boot{animation:none}
+ #load.leaving{animation-duration:.16s}
+ #flag,#beacons .caption,#beacons button i,#bar div{transition:none}
+}
+#toast{position:fixed;top:calc(max(var(--pad),env(safe-area-inset-top)) + 67px);left:50%;transform:translateX(-50%);text-align:center;font-size:13px;padding:9px 14px;opacity:0;transition:opacity .18s;pointer-events:none;max-width:80%}
+[hidden]{display:none!important}
+#touch{display:none;pointer-events:none}#touch>*{pointer-events:auto}
+#stick,.thumb{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));height:112px;width:112px;border-radius:60px;background:#121a2266;border:1px solid #ffffff57;touch-action:none}#stick{left:24px;display:grid;place-items:center}
+#stick>*{pointer-events:none}
+#stick svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .14s ease}
+#stickMarks{stroke:#fff;stroke-width:2.5;opacity:.36}
+#stick.engaged #stickMarks{opacity:0}
+#stickBearing{opacity:0;transform-origin:center;stroke:var(--accent);stroke-width:3.4}
+#stick.directed #stickBearing{opacity:.96}
+#knob{width:46px;height:46px;border-radius:100%;background:#fafafadb;box-shadow:0 2px 8px #0a111f55}
+.thumb{font-size:13px;background:#182329bc;height:68px;width:68px;right:25px}
+.thumb#boost{right:102px;bottom:27px;width:56px;height:56px}
+.thumb[aria-pressed=true],.thumb.down{background:#dd5309d9}
+.hide #hud,.hide #radar,.hide #header,.hide #actions,.hide #toast{display:none}
+@media(max-width:790px),(pointer:coarse){
+ #radar{--open:min(100vw - var(--left) - var(--right),calc((100vh - 140px)*2),560px)}
+ #radar.choosing #map,#radar.choosing:before{visibility:hidden}
+ #pick{top:4px;right:36px;font-size:11px}#pick kbd{display:none}
+ #readout{bottom:11px;left:14px;font-size:11px}
+ #fold{top:3px;right:5px}
+ #cutaway .arrow{width:16px;height:16px}
+ #cutaway .arrow svg{width:11px;height:11px}
+}
+@media(pointer:coarse),(max-width:640px){
+ #hud{display:none}
+ #touch{display:block}
+ #radar{bottom:calc(var(--bottom) + 79px);--open:min(100vw - var(--left) - var(--right),max(210px,calc((100vh - 208px)*2)),560px)}
+ #radar:before{width:64px;height:66px;right:-11px;bottom:-10px;background:radial-gradient(#0b162344,transparent 70%)}
+ #guide:not([hidden])~#touch,#menu:not([hidden])~#touch{visibility:hidden}
+ #header,#actions{height:42px}
+ #actions button{width:37px;height:37px}
+ #loc{height:37px;font-size:12px;gap:7px;padding:0 8px}
+ #toast{top:calc(var(--top) + 54px)}
+ #menu button{min-height:44px}
+ #knob{width:40px;height:40px}
+ #stick,.thumb{bottom:max(18px,env(safe-area-inset-bottom))}
+ #stick{left:var(--left);width:103px;height:103px}
+ .thumb{right:var(--right)}
+ .thumb#boost{right:calc(var(--right) + 76px);bottom:max(20px,env(safe-area-inset-bottom))}
+}
+@media(max-width:400px){#full{display:none}#actions button{width:34px}#loc{padding:0 6px}}
+@media(max-width:339px){#speed{font-size:10px}#loc{gap:4px}}
+@media(max-height:485px) and (orientation:landscape){
+ #radar{--open:min(45vw,calc(100vh - 74px))}
+ #readout{bottom:7px;left:10px}
+}
+@media(max-height:485px) and (orientation:landscape) and (pointer:coarse){#radar{--open:min(55vw,max(202px,calc((100vh - 202px)*2)))}#chart{right:12px}}
+@media(max-width:360px){#loc .badge{width:20px;height:20px}#actions{gap:0}}
+@media(max-height:320px){#readout #speed{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before{transition:none!important}}
+[data-color="1"]{--paint:#ff5254}[data-color="2"]{--paint:#bde636}
+#robots{display:flex;gap:4px}#robots button{flex:1;font-size:12px;gap:5px;height:34px}
+#robots kbd{height:16px;min-width:15px;font-size:10px;padding:0 3px;color:#c9d5da}
+#exchange{position:fixed;bottom:calc(var(--bottom) + 44px);left:50%;transform:translateX(-50%);padding:10px 15px;gap:7px;font-size:13px;white-space:nowrap}
+#exchange i,#robots i,#readout i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--paint,var(--accent))}
+#exchange strong{font-weight:610}
+@media(hover:hover){#exchange:hover{background:#1e2b36f5}}
+.hide #exchange,#menu:not([hidden])~#exchange,#guide:not([hidden])~#exchange{display:none}
+#burst{bottom:calc(99px + env(safe-area-inset-bottom));right:calc(var(--right) + 70px);height:51px;width:51px}
+@media(pointer:coarse),(max-width:640px){
+ #exchange{bottom:calc(150px + env(safe-area-inset-bottom))}
+ #exchange kbd{display:none}
+ #radar.large~#exchange{display:none}
+}
+@media(pointer:coarse) and (orientation:landscape),(max-width:640px) and (orientation:landscape){
+ #exchange{bottom:var(--bottom)}
+}
+#jumpKey{position:relative}
+#jumpKey:after,#leap:after{content:"";position:absolute;bottom:1px;left:0;right:0;height:2px;background:linear-gradient(90deg,#c9f556 var(--power,0%),transparent var(--power,0%));border-radius:2px}
+#leap.coil{font-size:12px;line-height:14px;padding:0 9px 3px}
+#leap:after{bottom:12px;left:12px;right:12px;height:3px}
+#dashHint.cool,#burst.cool{opacity:.46}
+</style></head>
+<body><div id="game" inert><div id="screen"></div>
+<div id="header">
+<button id="loc" title="Choose a location (M)" aria-expanded="false" aria-controls="menu" aria-keyshortcuts="M">
+<svg class="badge" viewBox="0 0 26 26" aria-hidden="true">
+<defs>
+ <g id="site-sprint-lane"><path d="M2 22 7.5 4m16.5 18L18.5 4"/><path class="hot" d="m9 12 4-4 4 4m-8.5 6 4.5-4.5 4.5 4.5" stroke-width="2.5"/></g>
+ <g id="site-slalom"><path d="M5 21 11 5q2-3 4 0l6 16M2 22h22"/><path class="hot" d="M10 10h6m-8 5h10" stroke-width="3"/></g>
+ <g id="site-charging-bay"><path d="M18 5.3A9 9 0 0 1 18 21M8 5.3A9 9 0 0 0 8 21"/><path d="m15 2-7 12h5l-2 10 8-12h-6Z" stroke="#ff863e" fill="#ff863e" stroke-width=".9"/></g>
+ <g id="site-lookout"><path d="M2 13Q13-3 24 13 13 29 2 13Z"/><circle cx="13" cy="13" r="3.6" class="hot"/></g>
+ <g id="site-ball-pit"><circle cx="8" cy="18" r="4.5"/><circle cx="18.5" cy="17" r="4.5"/><circle cx="12" cy="6.8" r="4.1" fill="#ff863e" stroke="none"/></g>
+ <g id="site-summit"><path d="m2 21 9-16 9 16H2m14-8 3-5 5 10"/><path class="hot" d="m7.5 11 3.5-6 3.5 6" stroke-width="2.7"/></g>
+ <g id="site-summit-top"><use href="#site-summit"/></g>
+ <g id="site-gauntlet"><path d="M3 5h20M7 6v6m12-6v10"/><circle cy="16" cx="7" r="3.8" class="hot"/><circle cy="19" cx="19" r="3.1"/></g>
+ <g id="site-high-crossing"><use href="#site-gauntlet"/></g>
+ <g id="site-rocker-bridge"><path d="M2 9l22 7m-15 6 4-7 4 7z"/><circle cx="19" cy="8" r="3.2" class="hot"/></g>
+ <g id="site-breakaway-wall"><path d="M3 22h20V9H3zM3 15.5h20M10 9v6m6 0V22"/><path class="hot" d="m14 3 6 1.5" stroke-width="3.5"/></g>
+ <g id="site-button-court"><path d="m3 9 10 5 10-5m-20 0v10l10 5 10-5V9m-10 5v10"/><path class="hot" d="m3 9 10-5 10 5-10 5Z"/></g>
+ <g id="site-inclines"><path d="M2 21h7v-6h7V9h7"/><path class="hot" d="m3 13 10-9m-6 0h6v6"/></g>
+ <g id="site-jump-line"><path d="M2 21h6m10-5h6"/><path class="hot" d="M4 16C5 3 17 1 20 11m-5-2 5 2 2-5"/></g>
+ <g id="site-control-room"><rect x="2" y="4" width="22" height="14" rx="3"/><path d="M9 22h8m-4 0v-4"/><path class="hot" d="M6 11h4l2-3 2.5 6 2-3H20"/></g>
+</defs>
+<use id="zoneIcon" href="#site-sprint-lane"/>
+</svg>
+<span id="zone">Sprint lane</span>
+<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+</button></div>
+<div id="actions">
+<button id="cam" aria-label="First-person view" aria-pressed="false" aria-keyshortcuts="C">
+<svg class="camera" viewBox="0 0 26 26" aria-hidden="true"><path class="hot" stroke-width="2.6" d="m6 3 1.4 4M20 3l-1.4 4"/><rect x="3" y="7" width="20" height="15" rx="5.8" fill="#10202b55"/><path d="M9.4 13v3m7.2-3v3" stroke-width="2.7"/></svg>
+<svg class="eye" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 13Q13-3 24 13 13 29 2 13Z"/><circle cx="13" cy="13" r="3.6" class="hot"/></svg>
+<span class="tip" aria-hidden="true">Change view <kbd>C</kbd></span></button>
+<button id="reset" aria-label="Return to start" aria-keyshortcuts="R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 4v6h6m-6 0a8.8 8.8 0 1 1 1.45 7.1"/><rect x="10.25" y="10" width="4.4" height="4.4" rx="1" stroke="none" fill="#ff863e"/></svg><span class="tip" aria-hidden="true">Reset <kbd>R</kbd></span></button>
+<button id="help" aria-label="Controls" aria-controls="guide" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
+<path d="M9 6.5h8q5 0 6 6l1.1 5.6c.5 3-2.2 4.1-4 2.3l-3.3-3.3H9.2l-3.3 3.3c-1.8 1.8-4.5.7-4-2.3L3 12.5q1-6 6-6Z" fill="#10202b55"/><path d="M6.4 12h4.2M8.5 9.9v4.2"/><path d="M16.2 13.1h.01m2.5-2.5h.01" stroke-width="2.7" class="hot"/></svg><span class="tip" aria-hidden="true">Controls <kbd>?</kbd></span></button>
+<button id="full" aria-label="Full screen" aria-keyshortcuts="F" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M3 9V5l2-2h4m6 0h4l2 2v4m0 6v4l-2 2h-4m-6 0H5l-2-2v-4"/><path class="shrink" d="M3 9h4l2-2V3m6 0v4l2 2h4m0 6h-4l-2 2v4m-6 0v-4l-2-2H3"/><path d="M10 12h4" class="hot" stroke-width="2.4"/></svg><span class="tip" aria-hidden="true"><span id="fullLabel">Full screen</span><kbd>F</kbd></span></button>
+</div>
+<div id="hud" aria-hidden="true">
+<span><kbd data-keys="KeyW ArrowUp">W</kbd><kbd data-keys="KeyA ArrowLeft">A</kbd><kbd data-keys="KeyS ArrowDown">S</kbd><kbd data-keys="KeyD ArrowRight">D</kbd>Move</span>
+<span><kbd data-keys="ShiftLeft ShiftRight">Shift</kbd>Run</span>
+<span><kbd id="jumpKey" data-keys="Space">Space</kbd><span id="jumpHint">Jump</span></span>
+<span><kbd id="mouse"><svg viewBox="0 0 16 21"><rect x="1.8" y="1.4" width="12.4" height="18.2" rx="6.2"/><path d="M8 5v3"/></svg></kbd><span id="lookHint">Drag to look</span></span>
+<span id="viewHint"><kbd data-keys="KeyC">C</kbd>Camera</span><span id="dashHint" hidden><kbd data-keys="KeyX">X</kbd>Dash</span>
+</div>
+<div id="radar">
+<button type="button" id="map" aria-expanded="false" aria-label="Open facility map" aria-controls="chart">
+<svg viewBox="0 0 28 28" aria-hidden="true">
+<path class="route" d="m2.5 7 7.7-3.4 7.6 3.4 7.7-3.4V21l-7.7 3.4-7.6-3.4-7.7 3.4Z" fill="#1428395c"/>
+<path d="M10.2 3.6V21m7.6-14v2.3m0 9.6v5.5"/><path d="m16.4 14.7-2.7-.5 8-3.6-3.5 7.7Z" stroke="#ff8035" fill="#ff8035" stroke-width="1.2"/>
+</svg></button>
+<div id="chart" inert>
+<span id="cutaway" aria-hidden="true"><img alt="" draggable="false"><span class="arrow"><svg viewBox="0 0 16 16"><path d="M2 1.7 15 8 2 14.3 5 8Z"/></svg></span><span id="destination" hidden><span></span></span></span>
+<span id="readout"><i></i><span id="pilot">Pip 07</span> <b id="speed">0.0 m/s</b></span>
+<button id="pick" aria-controls="menu" aria-keyshortcuts="M">Locations <kbd>M</kbd></button>
+<button id="fold" aria-label="Close facility map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div></div>
+<div id="guide" class="glass" hidden>
+<h2>Motion Lab · Controls</h2>
+<nav id="robots" aria-label="Choose robot">
+<button data-robot="0" data-color="0" aria-pressed="true" aria-keyshortcuts="1"><i></i>Pip <kbd>1</kbd></button>
+<button data-robot="1" data-color="1" aria-pressed="false" aria-keyshortcuts="2"><i></i>Racer <kbd>2</kbd></button>
+<button data-robot="2" data-color="2" aria-pressed="false" aria-keyshortcuts="3"><i></i>Frog <kbd>3</kbd></button>
+</nav>
+<p>Tap E beside a charger or select a robot above. Hold Space or the touch jump button to crouch as Frog. Release to jump. Racer can dash with X on the ground or once in midair.</p>
+<div>Walk <kbd>W A S D &nbsp; / &nbsp; Arrows</kbd></div><div>Run <kbd>Hold Shift</kbd></div><div>Jump <kbd>Space</kbd></div><div>Look around <kbd id="lookKey">Drag</kbd></div><div id="unlockRow" hidden>Release mouse <kbd>Esc</kbd></div><div>Turn <kbd>Hold Q / E</kbd></div><div>Zoom <kbd>Scroll</kbd></div><div>Change view <kbd>C</kbd></div><div>Reset station <kbd>R</kbd></div><div>Choose a location <kbd>M</kbd></div><div>Full screen <kbd>F</kbd></div><div>Hide controls <kbd>H</kbd></div>
+<button hidden id="music" type="button" role="switch" aria-keyshortcuts="B" aria-checked="true" title="Split Second · Stride · 120 BPM"><span>Music &nbsp; <kbd>B</kbd></span><i aria-hidden="true"></i></button>
+<button hidden id="effects" type="button" role="switch" aria-keyshortcuts="V" aria-checked="true"><span>Sound effects &nbsp; <kbd>V</kbd></span><i aria-hidden="true"></i></button>
+<button hidden id="farFocus" type="button" role="switch" aria-checked="true">Background blur<i aria-hidden="true"></i></button>
+<button hidden id="turnBlur" type="button" role="switch" aria-checked="true">Camera motion blur<i aria-hidden="true"></i></button>
+<p>Hover over the map icon for a preview. Click or tap to keep it open. Choose Locations to pick a start.</p>
+<p>Run through the foam wall. On the Button court, push one box onto each glowing panel. When all three turn green, step on the red button. Reset restores the court.</p>
+<p>Aim at a platform and tap Jump. The white corners show where you’ll land. Aim left or right to favor that side. Release movement to keep your arc. Run first to jump farther on open ground. At the Summit, ride the lift up, then walk left across the bridge to the orange deck. On touchscreens, use the left stick to move and drag the scene to look around.</p>
+<p id="engine"></p></div>
+<div id="menu" class="glass" role="group" aria-label="Starting locations" data-stops="0 13 11 4 5 7 2 14" hidden></div>
+<button id="exchange" hidden class="glass" aria-keyshortcuts="E"><kbd>E</kbd> Switch to <i></i><strong id="exchangeName"></strong></button>
+<div id="touch"><button hidden id="burst" class="thumb">Dash</button><div id="stick" role="group" aria-label="Movement joystick">
+ <svg id="stickMarks" viewBox="-50 -50 100 100" aria-hidden="true">
+  <path d="M-6-32 0-38 6-32 M32-6 38 0 32 6 M6 32 0 38-6 32 M-32 6-38 0-32-6"/>
+ </svg>
+ <div id="knob"></div>
+ <svg id="stickBearing" viewBox="-50 -50 100 100" aria-hidden="true">
+  <path d="M49.4-24.2a55 55 0 0 1 0 48.4"/>
+ </svg>
+</div><button id="leap" class="thumb">Jump</button><button id="boost" class="thumb">Run</button></div>
+<div id="toast" class="glass"></div>
+</div>
+<div id="load" role="region" aria-label="Loading Motion Lab">
+<div class="logo"><svg viewBox="0 0 43 19" aria-hidden="true"><path d="M0 18L8 1h9L9 18zm13 0 8-17h9l-8 17zm13 0 8-17h9l-8 17z"/></svg>Motion Lab</div>
+<div id="model">
+<canvas id="table" aria-hidden="true"></canvas>
+<div id="beacons" role="group" aria-label="Choose a starting location"></div>
+<div id="flag">
+<svg id="pip" viewBox="0 0 140 123" aria-hidden="true">
+<defs>
+ <linearGradient id="ceramic" x2="0.18" y2="1"><stop stop-color="#ffffff"/><stop offset=".57" stop-color="#f2f1eb"/><stop offset=".88" stop-color="#d2d5d6"/><stop offset="1" stop-color="#9aa6ae"/></linearGradient>
+ <linearGradient id="visor" x2=".3" y2="1"><stop stop-color="#283845"/><stop offset=".48" stop-color="#0b151f"/><stop offset="1" stop-color="#111c27"/></linearGradient>
+ <linearGradient id="tangerine"><stop stop-color="#d34a12"/><stop offset=".48" stop-color="#ff853b"/><stop offset="1" stop-color="#fd5714"/></linearGradient>
+ <g id="mast">
+  <rect x="-3" y="14" width="6" height="20" rx="2" fill="#94a5b1"/>
+  <path d="M-3 19h6m-6 4h6m-6 4h6" stroke="#45515a" stroke-width="2"/>
+  <rect x="-6.6" y="1" width="13.2" height="18" rx="5.6" fill="url(#tangerine)"/>
+  <path d="M-6.5 9h13" stroke="#fff3df" stroke-width="3"/>
+  <rect x="-7" y="28" width="14" height="7" rx="3" fill="#647380"/>
+ </g>
+</defs>
+<use href="#mast" transform="translate(23 2) rotate(-20)"/><use href="#mast" transform="translate(117 2) rotate(20)"/>
+<rect x="1" y="53" width="138" height="43" rx="13" fill="url(#tangerine)"/>
+<rect x="8" y="29" width="124" height="91" rx="33" fill="url(#ceramic)"/>
+<rect x="15" y="39" width="110" height="72" rx="27" fill="#929ba1"/>
+<rect x="16.5" y="40.5" width="107" height="69" rx="26" fill="url(#visor)" stroke="#080f15" stroke-width="2.5"/>
+<path d="M25 58Q30 46 47 46h29" fill="none" stroke="#ffffff27" stroke-width="2"/>
+<g id="eyes" fill="#96f5ff" style="filter:drop-shadow(0 0 4px #38d4f976)">
+ <rect x="40" y="57" width="12" height="28" rx="6"/><rect x="88" y="57" width="12" height="28" rx="6"/>
+</g>
+<path d="M63 83q7 8 14 0" stroke="#96f5ff" stroke-width="4"/>
+<path d="M33 85l1 4m4-4 1 4m68-4-1 4m-4-4-1 4" stroke="#ff8493" stroke-width="3.5"/>
+</svg>
+<span id="startName" aria-live="polite">Sprint lane</span></div></div>
+<div id="boot">
+<div id="tips">
+ <span id="startTip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.3"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>Choose a start</span>
+ <button id="explore" type="button" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6C4 7 2 9 2 12s4 6 10 6 10-3 10-6-3-5-7-6M5 14l3 4-4 3"/><path d="m12 2 3 4-3 4"/></svg><span>Explore map</span></button>
+ <span id="orbitTip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6C4 7 2 9 2 12s4 6 10 6 10-3 10-6-3-5-7-6M5 14l3 4-4 3"/><path d="m12 2 3 4-3 4"/></svg>Drag to rotate</span>
+</div>
+<button id="enterLab" type="button" hidden>Enter lab<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+<div id="phase"><span role="status" id="status">Preparing the training floor…</span><span id="percent">8%</span></div>
+<div id="bar" aria-hidden="true"><div></div></div>
+<button hidden id="retry">Use compatibility mode</button>
+</div></div>
+<script id="floorplan" type="application/json">{"cutaway":{"basis":[[0.48998493,0.50646451],[0.01182229,0.00540512],[0,-0.01785283],[-0.00361443,0.01767935]],"size":[896,431],"image":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4OTYgNDMxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yNS4zMCwyMTUuNzcgMjUuMzAsMjEwLjYyIDgwOS4xNywzODMuMDEgODA5LjE3LDM4OC4xNloiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTgwOS4xNywzODguMTYgODA5LjE3LDM4My4wMSA4NzAuNzAsMjM4LjIzIDg3MC43MCwyNDMuMzlaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik04Ni44Myw2NS44NCA4NzAuNzAsMjM4LjIzIDgwOS4xNywzODMuMDEgMjUuMzAsMjEwLjYyWiIgZmlsbD0iIzIxMzc0NyIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMjc3LjUwLDEwNy43OCAyNTQuMTksMTYyLjY0IiBmaWxsPSJub25lIiBzdHJva2U9IiM1Nzc1ODgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTI0Mi41MywxOTAuMDcgMjE1Ljk3LDI1Mi41NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTc3NTg4IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik03MDEuMjEsMjAwLjk2IDY3Ny45MCwyNTUuODIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU3NzU4OCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCBkPSJNNjY2LjI0LDI4My4yNSA2MzkuNjgsMzQ1Ljc0IiBmaWxsPSJub25lIiBzdHJva2U9IiM1Nzc1ODgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTI2My41NCwxNTkuNzAgNjczLjQ4LDI0OS44NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTc3NTg4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNiIvPjxwYXRoIGQ9Ik0yNDcuNDgsMTk3LjQ5IDY1Ny40MiwyODcuNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU3NzU4OCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI0IDYiLz48cGF0aCBkPSJNOTAuNjcsNzAuNDQgMzIuMjIsMjA3Ljk3IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTg2My45NCwyNDAuNTAgODA1LjQ5LDM3OC4wMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Ik0xNTAuNjgsNjYuNjcgMTQ1LjUyLDY2LjM3IDE0MC4yNSw2Ni40NSAxMzQuOTMsNjYuODkgMTI5LjYxLDY3LjcyIDEyNC4zNCw2OC45MiAxMTkuMTcsNzAuNDggMTE0LjE1LDcyLjQxIDEwOS4zMyw3NC42OSAxMDQuNzYsNzcuMjkgMTAwLjQ3LDgwLjIxIDk2LjUyLDgzLjQyIDkyLjkzLDg2LjkwIDg5Ljc1LDkwLjYyIDg3LjAwLDk0LjU1IDg0LjcxLDk4LjY1IDgyLjkxLDEwMi45MCA2Ni43MSwxNDcuODUgNjUuNTQsMTUxLjkxIDY0Ljg3LDE1Ni4wNSA2NC43MiwxNjAuMjQgNjUuMDksMTY0LjQzIDY1Ljk3LDE2OC42MCA2Ny4zNywxNzIuNzIgNjkuMjUsMTc2LjczIDcxLjYxLDE4MC42MyA3NC40MywxODQuMzcgNzcuNjYsMTg3LjkyIDgxLjMwLDE5MS4yNiA4NS4yOSwxOTQuMzYgODkuNjEsMTk3LjIwIDk0LjIwLDE5OS43NSA5OS4wMywyMDIuMDAgMTA0LjA1LDIwMy45NCAxNTUuOTUsMjE4Ljc0IiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMjQiLz48cGF0aCBkPSJNMTUwLjY4LDY2LjY3IDE0NS41Miw2Ni4zNyAxNDAuMjUsNjYuNDUgMTM0LjkzLDY2Ljg5IDEyOS42MSw2Ny43MiAxMjQuMzQsNjguOTIgMTE5LjE3LDcwLjQ4IDExNC4xNSw3Mi40MSAxMDkuMzMsNzQuNjkgMTA0Ljc2LDc3LjI5IDEwMC40Nyw4MC4yMSA5Ni41Miw4My40MiA5Mi45Myw4Ni45MCA4OS43NSw5MC42MiA4Ny4wMCw5NC41NSA4NC43MSw5OC42NSA4Mi45MSwxMDIuOTAgNjYuNzEsMTQ3Ljg1IDY1LjU0LDE1MS45MSA2NC44NywxNTYuMDUgNjQuNzIsMTYwLjI0IDY1LjA5LDE2NC40MyA2NS45NywxNjguNjAgNjcuMzcsMTcyLjcyIDY5LjI1LDE3Ni43MyA3MS42MSwxODAuNjMgNzQuNDMsMTg0LjM3IDc3LjY2LDE4Ny45MiA4MS4zMCwxOTEuMjYgODUuMjksMTk0LjM2IDg5LjYxLDE5Ny4yMCA5NC4yMCwxOTkuNzUgOTkuMDMsMjAyLjAwIDEwNC4wNSwyMDMuOTQgMTU1Ljk1LDIxOC43NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzk1NTY5IiBzdHJva2Utd2lkdGg9IjIxIi8+PHBhdGggZD0iTTE1MC42OCw2Ni42NyAxNDUuNTIsNjYuMzcgMTQwLjI1LDY2LjQ1IDEzNC45Myw2Ni44OSAxMjkuNjEsNjcuNzIgMTI0LjM0LDY4LjkyIDExOS4xNyw3MC40OCAxMTQuMTUsNzIuNDEgMTA5LjMzLDc0LjY5IDEwNC43Niw3Ny4yOSAxMDAuNDcsODAuMjEgOTYuNTIsODMuNDIgOTIuOTMsODYuOTAgODkuNzUsOTAuNjIgODcuMDAsOTQuNTUgODQuNzEsOTguNjUgODIuOTEsMTAyLjkwIDY2LjcxLDE0Ny44NSA2NS41NCwxNTEuOTEgNjQuODcsMTU2LjA1IDY0LjcyLDE2MC4yNCA2NS4wOSwxNjQuNDMgNjUuOTcsMTY4LjYwIDY3LjM3LDE3Mi43MiA2OS4yNSwxNzYuNzMgNzEuNjEsMTgwLjYzIDc0LjQzLDE4NC4zNyA3Ny42NiwxODcuOTIgODEuMzAsMTkxLjI2IDg1LjI5LDE5NC4zNiA4OS42MSwxOTcuMjAgOTQuMjAsMTk5Ljc1IDk5LjAzLDIwMi4wMCAxMDQuMDUsMjAzLjk0IDE1NS45NSwyMTguNzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNiIvPjxwYXRoIGQ9Ik0xMzEuMjAsMjA2LjQ1IDEzNS44MiwyMTIuNDcgMTI3LjMxLDIxNS41OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik0xNTEuNzMsMTI4LjQ0IDE1MS43Myw5Ni41MSAyMDQuNzAsMTA4LjE2IDIwNC43MCwxNDAuMDlaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0yMDQuNzAsMTQwLjA5IDIwNC43MCwxMDguMTYgMjIwLjg5LDcwLjA2IDIyMC44OSwxMDEuOTlaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0xNjcuOTMsNTguNDEgMjIwLjg5LDcwLjA2IDIwNC43MCwxMDguMTYgMTUxLjczLDk2LjUxWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMjE3LjczLDEzMy45NiAyMTcuNzMsMTAyLjg3IDI1Mi42OCwxMTAuNTYgMjUyLjY4LDE0MS42NFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTI1Mi42OCwxNDEuNjQgMjUyLjY4LDExMC41NiAyNjMuNzYsODQuNTAgMjYzLjc2LDExNS41OFoiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTIyOC44MCw3Ni44MSAyNjMuNzYsODQuNTAgMjUyLjY4LDExMC41NiAyMTcuNzMsMTAyLjg3WiIgZmlsbD0iIzI2M2Y1MCIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMjE1LjcxLDgzLjQwIDIyNS4yNCw4NS41MCAyMjEuMDMsOTUuNDEgMjExLjUwLDkzLjMxWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzkuMjIsODcuOTYgMjMwLjcxLDkxLjA5IDIzNS4zNCw5Ny4xMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik0yNDguMTIsODkuOTIgMjM5LjYxLDkzLjA0IDI0NC4yNCw5OS4wNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik0xMjIuOTUsMTIyLjg2IDEyMi45NSw5Ny44NSAxNDEuODAsMTAyLjAwIDE0MS44MCwxMjcuMDFaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0xNDEuODAsMTI3LjAxIDE0MS44MCwxMDIuMDAgMTQ3LjU3LDg4LjQ0IDE0Ny41NywxMTMuNDRaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0xMjguNzEsODQuMjkgMTQ3LjU3LDg4LjQ0IDE0MS44MCwxMDIuMDAgMTIyLjk1LDk3Ljg1WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNOTkuNTIsMTM0LjM3IDk5LjUyLDExNC4zNyAxMTguMzgsMTE4LjUxIDExOC4zOCwxMzguNTJaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0xMTguMzgsMTM4LjUyIDExOC4zOCwxMTguNTEgMTI0LjE0LDEwNC45NSAxMjQuMTQsMTI0Ljk2WiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNMTA1LjI5LDEwMC44MCAxMjQuMTQsMTA0Ljk1IDExOC4zOCwxMTguNTEgOTkuNTIsMTE0LjM3WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMTEyLjI5LDE1OC44NCAxMTIuMjksMTQ0LjA3IDEzMS4xNCwxNDguMjIgMTMxLjE0LDE2Mi45OVoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTEzMS4xNCwxNjIuOTkgMTMxLjE0LDE0OC4yMiAxMzYuOTEsMTM0LjY1IDEzNi45MSwxNDkuNDNaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0xMTguMDUsMTMwLjUxIDEzNi45MSwxMzQuNjUgMTMxLjE0LDE0OC4yMiAxMTIuMjksMTQ0LjA3WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMTUzLjAwLDE1NS43MSAxNTMuMDAsMTQ2LjMzIDE3MS44NSwxNTAuNDcgMTcxLjg1LDE1OS44NloiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTE3MS44NSwxNTkuODYgMTcxLjg1LDE1MC40NyAxNzcuNjIsMTM2LjkxIDE3Ny42MiwxNDYuMzBaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0xNTguNzYsMTMyLjc2IDE3Ny42MiwxMzYuOTEgMTcxLjg1LDE1MC40NyAxNTMuMDAsMTQ2LjMzWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMTcxLjQ4LDE4OC41MyAxNzEuNDgsMTgzLjkxIDE5MC4zNCwxODguMDYgMTkwLjM0LDE5Mi42N1oiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTE5MC4zNCwxOTIuNjcgMTkwLjM0LDE4OC4wNiAxOTYuMTAsMTc0LjQ5IDE5Ni4xMCwxNzkuMTFaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0xNzcuMjUsMTcwLjM1IDE5Ni4xMCwxNzQuNDkgMTkwLjM0LDE4OC4wNiAxNzEuNDgsMTgzLjkxWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMjg4LjI3LDExNS4xNCA0MTIuMjEsMTQyLjQwIDM5Ny4zMSwxNzcuNDUgMjczLjM3LDE1MC4xOVoiIGZpbGw9IiMyNjNmNTAiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjg3LjE4LDEzNC4wNyAyODguNjMsMTM2LjM3IDI5MC4xNCwxMzguNTUgMjkxLjc1LDE0MC40OSAyOTMuNTAsMTQyLjA5IDI5NS40MiwxNDMuMjggMjk3LjU1LDE0NC4wMSAyOTkuODcsMTQ0LjI2IDMwMi4zOSwxNDQuMDUgMzA1LjA5LDE0My40MyAzMDcuOTMsMTQyLjQ2IDMxMC44OCwxNDEuMjYgMzEzLjg3LDEzOS45NCAzMTYuODcsMTM4LjYxIDMxOS44MSwxMzcuNDEgMzIyLjY1LDEzNi40NSAzMjUuMzUsMTM1LjgyIDMyNy44NywxMzUuNjEgMzMwLjIwLDEzNS44NiAzMzIuMzIsMTM2LjU5IDMzNC4yNSwxMzcuNzggMzM2LjAwLDEzOS4zOCAzMzcuNjEsMTQxLjMyIDMzOS4xMSwxNDMuNTAgMzQwLjU3LDE0NS44MSAzNDIuMDIsMTQ4LjExIDM0My41MywxNTAuMjkgMzQ1LjEzLDE1Mi4yMyAzNDYuODgsMTUzLjgzIDM0OC44MSwxNTUuMDIgMzUwLjkzLDE1NS43NSAzNTMuMjYsMTU2LjAwIDM1NS43OCwxNTUuNzkgMzU4LjQ4LDE1NS4xNyAzNjEuMzIsMTU0LjIwIDM2NC4yNiwxNTMuMDAgMzY3LjI2LDE1MS42OCAzNzAuMjYsMTUwLjM1IDM3My4yMCwxNDkuMTUgMzc2LjA0LDE0OC4xOSAzNzguNzQsMTQ3LjU2IDM4MS4yNiwxNDcuMzUgMzgzLjU5LDE0Ny42MCAzODUuNzEsMTQ4LjMzIDM4Ny42NCwxNDkuNTIgMzg5LjM5LDE1MS4xMiAzOTAuOTksMTUzLjA2IDM5Mi41MCwxNTUuMjQgMzkzLjk1LDE1Ny41NSAzOTUuNDEsMTU5Ljg1IDM5Ni45MSwxNjIuMDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1kYXNoYXJyYXk9IjMgNCIvPjxlbGxpcHNlIGN4PSIzMDIuMDEiIGN5PSIxMzUuNzkiIHJ4PSI0LjEwIiByeT0iMi45NSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCAzMDIuMDEgMTM1Ljc5KSIgZmlsbD0iI2ZmOTY1NiIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxlbGxpcHNlIGN4PSIzMjguNzAiIGN5PSIxNDEuNjYiIHJ4PSI0LjEwIiByeT0iMi45NSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCAzMjguNzAgMTQxLjY2KSIgZmlsbD0iI2ZmOTY1NiIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxlbGxpcHNlIGN4PSIzNTUuNDAiIGN5PSIxNDcuNTMiIHJ4PSI0LjEwIiByeT0iMi45NSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCAzNTUuNDAgMTQ3LjUzKSIgZmlsbD0iI2ZmOTY1NiIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxlbGxpcHNlIGN4PSIzODIuMDkiIGN5PSIxNTMuNDAiIHJ4PSI0LjEwIiByeT0iMi45NSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCAzODIuMDkgMTUzLjQwKSIgZmlsbD0iI2ZmOTY1NiIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik00MjcuMDAsMTc3LjkwIDQyNy4wMCwxNjYuMTMgNTEzLjg2LDE4NS4yMyA1MTMuODYsMTk3LjAwWiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTEzLjg2LDE5Ny4wMCA1MTMuODYsMTg1LjIzIDUxNi4zNiwxNzkuMzYgNTE2LjM2LDE5MS4xM1oiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQyOS41MCwxNjAuMjYgNTE2LjM2LDE3OS4zNiA1MTMuODYsMTg1LjIzIDQyNy4wMCwxNjYuMTNaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik00MjQuNTEsMTgzLjc3IDQyNC41MSwxNzUuOTIgNTExLjM3LDE5NS4wMiA1MTEuMzcsMjAyLjg3WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTExLjM3LDIwMi44NyA1MTEuMzcsMTk1LjAyIDUxMy44NiwxODkuMTUgNTEzLjg2LDE5Ny4wMFoiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQyNy4wMCwxNzAuMDUgNTEzLjg2LDE4OS4xNSA1MTEuMzcsMTk1LjAyIDQyNC41MSwxNzUuOTJaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik00MjIuMDIsMTg5LjYzIDQyMi4wMiwxODUuNzEgNTA4Ljg4LDIwNC44MSA1MDguODgsMjA4Ljc0WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTA4Ljg4LDIwOC43NCA1MDguODgsMjA0LjgxIDUxMS4zNywxOTguOTQgNTExLjM3LDIwMi44N1oiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQyNC41MSwxNzkuODQgNTExLjM3LDE5OC45NCA1MDguODgsMjA0LjgxIDQyMi4wMiwxODUuNzFaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik00MjYuOTUsMTY5LjMwIDQyNi45NSwxMzAuODMgNTE5Ljc0LDE1MS4yNCA1MTkuNzQsMTg5LjcxWiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTE5Ljc0LDE4OS43MSA1MTkuNzQsMTUxLjI0IDUyOS43NSwxMjcuNjkgNTI5Ljc1LDE2Ni4xN1oiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQzNi45NiwxMDcuMjkgNTI5Ljc1LDEyNy42OSA1MTkuNzQsMTUxLjI0IDQyNi45NSwxMzAuODNaIiBmaWxsPSIjNGI2OTdiIiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik00MzAuNDksMTUxLjAxIDUxNi4wOCwxNjkuODQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48cGF0aCBkPSJNNDI5LjgyLDE1MC4xOCA0MjkuODIsMTMzLjAyIiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik00NTEuNDMsMTU0LjkzIDQ1MS40MywxMzcuNzciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTQ3My4zNSwxNTkuNzUgNDczLjM1LDE0Mi41OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNDk1LjA3LDE2NC41MyA0OTUuMDcsMTQ3LjM3IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik01MTYuMjYsMTY5LjE5IDUxNi4yNiwxNTIuMDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUyNS44MywxNzguMzkgNTI1LjgzLDE1OC43NiA1MzkuMDcsMTYxLjY4IDUzOS4wNywxODEuMzBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MzkuMDcsMTgxLjMwIDUzOS4wNywxNjEuNjggNTQwLjQzLDE1OC40OCA1NDAuNDMsMTc4LjEwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTI3LjE5LDE1NS41NiA1NDAuNDMsMTU4LjQ4IDUzOS4wNywxNjEuNjggNTI1LjgzLDE1OC43NloiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUyNC40NywxODEuNTkgNTI0LjQ3LDE2NC4xNCA1MzcuNzEsMTY3LjA2IDUzNy43MSwxODQuNTBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MzcuNzEsMTg0LjUwIDUzNy43MSwxNjcuMDYgNTM5LjA3LDE2My44NiA1MzkuMDcsMTgxLjMwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTI1LjgzLDE2MC45NCA1MzkuMDcsMTYzLjg2IDUzNy43MSwxNjcuMDYgNTI0LjQ3LDE2NC4xNFoiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUyMy4xMSwxODQuNzkgNTIzLjExLDE2OS41MyA1MzYuMzUsMTcyLjQ0IDUzNi4zNSwxODcuNzBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MzYuMzUsMTg3LjcwIDUzNi4zNSwxNzIuNDQgNTM3LjcxLDE2OS4yNCA1MzcuNzEsMTg0LjUwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTI0LjQ3LDE2Ni4zMiA1MzcuNzEsMTY5LjI0IDUzNi4zNSwxNzIuNDQgNTIzLjExLDE2OS41M1oiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUyMS43NSwxODcuOTkgNTIxLjc1LDE3NC45MSA1MzQuOTksMTc3LjgyIDUzNC45OSwxOTAuOTBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MzQuOTksMTkwLjkwIDUzNC45OSwxNzcuODIgNTM2LjM1LDE3NC42MiA1MzYuMzUsMTg3LjcwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTIzLjExLDE3MS43MSA1MzYuMzUsMTc0LjYyIDUzNC45OSwxNzcuODIgNTIxLjc1LDE3NC45MVoiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUyMC4zOSwxOTEuMTkgNTIwLjM5LDE4MC4yOSA1MzMuNjMsMTgzLjIwIDUzMy42MywxOTQuMTBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MzMuNjMsMTk0LjEwIDUzMy42MywxODMuMjAgNTM0Ljk5LDE4MC4wMCA1MzQuOTksMTkwLjkwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTIxLjc1LDE3Ny4wOSA1MzQuOTksMTgwLjAwIDUzMy42MywxODMuMjAgNTIwLjM5LDE4MC4yOVoiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUxOS4wMywxOTQuMzkgNTE5LjAzLDE4NS42NyA1MzIuMjcsMTg4LjU4IDUzMi4yNywxOTcuMzBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MzIuMjcsMTk3LjMwIDUzMi4yNywxODguNTggNTMzLjYzLDE4NS4zOCA1MzMuNjMsMTk0LjEwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTIwLjM5LDE4Mi40NyA1MzMuNjMsMTg1LjM4IDUzMi4yNywxODguNTggNTE5LjAzLDE4NS42N1oiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUxNy42NywxOTcuNTkgNTE3LjY3LDE5MS4wNSA1MzAuOTEsMTkzLjk2IDUzMC45MSwyMDAuNTBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MzAuOTEsMjAwLjUwIDUzMC45MSwxOTMuOTYgNTMyLjI3LDE5MC43NiA1MzIuMjcsMTk3LjMwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTE5LjAzLDE4Ny44NSA1MzIuMjcsMTkwLjc2IDUzMC45MSwxOTMuOTYgNTE3LjY3LDE5MS4wNVoiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUxNi4zMSwyMDAuNzkgNTE2LjMxLDE5Ni40MyA1MjkuNTUsMTk5LjM0IDUyOS41NSwyMDMuNzBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MjkuNTUsMjAzLjcwIDUyOS41NSwxOTkuMzQgNTMwLjkxLDE5Ni4xNCA1MzAuOTEsMjAwLjUwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTE3LjY3LDE5My4yMyA1MzAuOTEsMTk2LjE0IDUyOS41NSwxOTkuMzQgNTE2LjMxLDE5Ni40M1oiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTUxNC45NSwyMDMuOTkgNTE0Ljk1LDIwMS44MSA1MjguMTksMjA0LjcyIDUyOC4xOSwyMDYuOTBaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01MjguMTksMjA2LjkwIDUyOC4xOSwyMDQuNzIgNTI5LjU1LDIwMS41MiA1MjkuNTUsMjAzLjcwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTE2LjMxLDE5OC42MSA1MjkuNTUsMjAxLjUyIDUyOC4xOSwyMDQuNzIgNTE0Ljk1LDIwMS44MVoiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTU1NC4wMiwxNzMuOTIgNjgyLjcyLDIwMi4yMyA2NjcuNjYsMjM3LjY2IDUzOC45NiwyMDkuMzVaIiBmaWxsPSIjMjYzZjUwIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTTU3Mi40NywxOTQuNjMgNTcyLjE0LDE5Ni40MCA1NzEuMTksMTk4LjA1IDU2OS42OCwxOTkuNDcgNTY3LjcxLDIwMC41NiA1NjUuNDEsMjAxLjI1IDU2Mi45NCwyMDEuNDggNTYwLjQ4LDIwMS4yNSA1NTguMTgsMjAwLjU2IDU1Ni4yMSwxOTkuNDggNTU0LjY5LDE5OC4wNiA1NTMuNzQsMTk2LjQwIDU1My40MSwxOTQuNjMgNTUzLjQxLDE5Mi44NiA1NTMuNzQsMTk0LjYzIDU1NC42OSwxOTYuMjkgNTU2LjIxLDE5Ny43MSA1NTguMTgsMTk4Ljc5IDU2MC40OCwxOTkuNDggNTYyLjk0LDE5OS43MSA1NjUuNDEsMTk5LjQ4IDU2Ny43MSwxOTguNzkgNTY5LjY4LDE5Ny43MCA1NzEuMTksMTk2LjI4IDU3Mi4xNCwxOTQuNjMgNTcyLjQ3LDE5Mi44NloiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjU2Mi45NCIgY3k9IjE5Mi44NiIgcng9IjkuNTMiIHJ5PSI2Ljg1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMi40IDU2Mi45NCAxOTIuODYpIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNmZjk2NTYiIHN0cm9rZS13aWR0aD0iMS45Ii8+PHBhdGggZD0iTTU5MC4zMSwyMDQuOTcgNTg5Ljk5LDIwNi43NCA1ODkuMDQsMjA4LjM5IDU4Ny41MiwyMDkuODEgNTg1LjU1LDIxMC45MCA1ODMuMjUsMjExLjU5IDU4MC43OSwyMTEuODIgNTc4LjMyLDIxMS41OSA1NzYuMDIsMjEwLjkwIDU3NC4wNSwyMDkuODIgNTcyLjU0LDIwOC40MCA1NzEuNTgsMjA2Ljc0IDU3MS4yNiwyMDQuOTcgNTcxLjI2LDIwMS4xMiA1NzEuNTgsMjAyLjkwIDU3Mi41NCwyMDQuNTUgNTc0LjA1LDIwNS45NyA1NzYuMDIsMjA3LjA2IDU3OC4zMiwyMDcuNzQgNTgwLjc5LDIwNy45NyA1ODMuMjUsMjA3Ljc0IDU4NS41NSwyMDcuMDYgNTg3LjUyLDIwNS45NyA1ODkuMDQsMjA0LjU1IDU4OS45OSwyMDIuODkgNTkwLjMxLDIwMS4xMloiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjU4MC43OSIgY3k9IjIwMS4xMiIgcng9IjkuNTMiIHJ5PSI2Ljg1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMi40IDU4MC43OSAyMDEuMTIpIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS45Ii8+PHBhdGggZD0iTTYxMi41OSwxOTguODcgNjEyLjI3LDIwMC42NCA2MTEuMzIsMjAyLjMwIDYwOS44MSwyMDMuNzIgNjA3LjgzLDIwNC44MCA2MDUuNTQsMjA1LjQ5IDYwMy4wNywyMDUuNzIgNjAwLjYxLDIwNS40OSA1OTguMzEsMjA0LjgxIDU5Ni4zMywyMDMuNzIgNTk0LjgyLDIwMi4zMCA1OTMuODcsMjAwLjY1IDU5My41NCwxOTguODcgNTkzLjU0LDE5My4xOCA1OTMuODcsMTk0Ljk1IDU5NC44MiwxOTYuNjEgNTk2LjMzLDE5OC4wMiA1OTguMzEsMTk5LjExIDYwMC42MSwxOTkuODAgNjAzLjA3LDIwMC4wMyA2MDUuNTQsMTk5LjgwIDYwNy44MywxOTkuMTEgNjA5LjgxLDE5OC4wMiA2MTEuMzIsMTk2LjYwIDYxMi4yNywxOTQuOTUgNjEyLjU5LDE5My4xOFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjYwMy4wNyIgY3k9IjE5My4xOCIgcng9IjkuNTMiIHJ5PSI2Ljg1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMi40IDYwMy4wNyAxOTMuMTgpIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS45Ii8+PHBhdGggZD0iTTYyOS4xNywyMTMuMDEgNjI4Ljg1LDIxNC43OSA2MjcuODksMjE2LjQ0IDYyNi4zOCwyMTcuODYgNjI0LjQxLDIxOC45NSA2MjIuMTEsMjE5LjYzIDYxOS42NSwyMTkuODcgNjE3LjE4LDIxOS42MyA2MTQuODgsMjE4Ljk1IDYxMi45MSwyMTcuODYgNjExLjM5LDIxNi40NCA2MTAuNDQsMjE0Ljc5IDYxMC4xMiwyMTMuMDIgNjEwLjEyLDIwNS4xNyA2MTAuNDQsMjA2Ljk0IDYxMS4zOSwyMDguNTkgNjEyLjkxLDIxMC4wMSA2MTQuODgsMjExLjEwIDYxNy4xOCwyMTEuNzkgNjE5LjY1LDIxMi4wMiA2MjIuMTEsMjExLjc5IDYyNC40MSwyMTEuMTAgNjI2LjM4LDIxMC4wMSA2MjcuODksMjA4LjU5IDYyOC44NSwyMDYuOTQgNjI5LjE3LDIwNS4xNloiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjYxOS42NCIgY3k9IjIwNS4xNyIgcng9IjkuNTMiIHJ5PSI2Ljg1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMi40IDYxOS42NCAyMDUuMTcpIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS45Ii8+PHBhdGggZD0iTTY1MS45OSwyMDguMzcgNjUxLjY3LDIxMC4xNCA2NTAuNzIsMjExLjc5IDY0OS4yMCwyMTMuMjEgNjQ3LjIzLDIxNC4zMCA2NDQuOTQsMjE0Ljk5IDY0Mi40NywyMTUuMjIgNjQwLjAwLDIxNC45OSA2MzcuNzEsMjE0LjMwIDYzNS43MywyMTMuMjIgNjM0LjIyLDIxMS44MCA2MzMuMjcsMjEwLjE1IDYzMi45NCwyMDguMzcgNjMyLjk0LDIwMi40NSA2MzMuMjcsMjA0LjIyIDYzNC4yMiwyMDUuODcgNjM1LjczLDIwNy4yOSA2MzcuNzEsMjA4LjM4IDY0MC4wMCwyMDkuMDYgNjQyLjQ3LDIwOS4zMCA2NDQuOTQsMjA5LjA2IDY0Ny4yMywyMDguMzggNjQ5LjIwLDIwNy4yOSA2NTAuNzIsMjA1Ljg3IDY1MS42NywyMDQuMjIgNjUxLjk5LDIwMi40NFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjY0Mi40NyIgY3k9IjIwMi40NCIgcng9IjkuNTMiIHJ5PSI2Ljg1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMi40IDY0Mi40NyAyMDIuNDQpIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS45Ii8+PHBhdGggZD0iTTY3MC40MiwyMTcuMzQgNjcwLjEwLDIxOS4xMSA2NjkuMTUsMjIwLjc2IDY2Ny42MywyMjIuMTggNjY1LjY2LDIyMy4yNyA2NjMuMzYsMjIzLjk2IDY2MC45MCwyMjQuMTkgNjU4LjQzLDIyMy45NiA2NTYuMTMsMjIzLjI3IDY1NC4xNiwyMjIuMTggNjUyLjY1LDIyMC43NyA2NTEuNjksMjE5LjExIDY1MS4zNywyMTcuMzQgNjUxLjM3LDIxNS4zNCA2NTEuNjksMjE3LjExIDY1Mi42NSwyMTguNzcgNjU0LjE2LDIyMC4xOCA2NTYuMTMsMjIxLjI3IDY1OC40MywyMjEuOTYgNjYwLjkwLDIyMi4xOSA2NjMuMzYsMjIxLjk2IDY2NS42NiwyMjEuMjcgNjY3LjYzLDIyMC4xOCA2NjkuMTUsMjE4Ljc2IDY3MC4xMCwyMTcuMTEgNjcwLjQyLDIxNS4zNFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjY2MC44OSIgY3k9IjIxNS4zNCIgcng9IjkuNTMiIHJ5PSI2Ljg1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMi40IDY2MC44OSAyMTUuMzQpIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNmZjk2NTYiIHN0cm9rZS13aWR0aD0iMS45Ii8+PHBhdGggZD0iTTI3NC4wNCwxNzAuNDIgNjM1LjY4LDI0OS45NSA2MjYuNjgsMjcxLjE0IDI2NS4wNCwxOTEuNjBaIiBmaWxsPSIjMjYzZjUwIiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTI5MC44MywxNzQuNTMgMjgyLjE1LDE5NC45NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjIuMyIvPjxwYXRoIGQ9Ik02MDkuMDQsMjQ0LjUxIDYwMC4zNiwyNjQuOTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIyLjMiLz48cGF0aCBkPSJNMzI5LjUzLDE4OS4yMSAzMzQuMTYsMTk1LjIyIDMyNS42NSwxOTguMzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNMzM4LjQzLDE5MS4xNiAzNDMuMDYsMTk3LjE4IDMzNC41NSwyMDAuMzEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNDUwLjgyLDIxNS44OCA0NTUuNDUsMjIxLjkwIDQ0Ni45MywyMjUuMDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNDU5LjcyLDIxNy44NCA0NjQuMzQsMjIzLjg1IDQ1NS44MywyMjYuOTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNTY0LjY5LDI0MC45MiA1NjkuMzIsMjQ2Ljk0IDU2MC44MSwyNTAuMDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNTczLjU5LDI0Mi44OCA1NzguMjIsMjQ4LjkwIDU2OS43MCwyNTIuMDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNMzAzLjQ0LDE4OC40NyAzMTEuOTEsMTkwLjMzIiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTM1NS4zNCwxOTkuODggMzYzLjgyLDIwMS43NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0zNzkuNzEsMjA1LjI0IDM4OC4xOCwyMDcuMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNNDI1LjI2LDIxNS4yNiA0MzMuNzMsMjE3LjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTQ4OS44NywyMjkuNDcgNDk4LjM1LDIzMS4zMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik01NTIuMTYsMjQzLjE3IDU2MC42MywyNDUuMDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNNDI1LjkyLDIyNS4xNSA0MjUuOTIsMjA4LjIyIDQzMC4xNSwyMDkuMTYgNDMwLjE1LDIyNi4wOFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQzMC4xNSwyMjYuMDggNDMwLjE1LDIwOS4xNiA0MzcuNzMsMTkxLjMyIDQzNy43MywyMDguMjVaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik00MzMuNDksMTkwLjM5IDQzNy43MywxOTEuMzIgNDMwLjE1LDIwOS4xNiA0MjUuOTIsMjA4LjIyWiIgZmlsbD0iI2ZmOTY1NiIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNDcyLjU3LDIzMi44MyA0NzIuNTcsMjI5LjA2IDQ4Mi4wMCwyMzEuMTMgNDgyLjAwLDIzNC45MFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQ4Mi4wMCwyMzQuOTAgNDgyLjAwLDIzMS4xMyA0ODcuNTcsMjE4LjAzIDQ4Ny41NywyMjEuODBaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik00NzguMTQsMjE1Ljk1IDQ4Ny41NywyMTguMDMgNDgyLjAwLDIzMS4xMyA0NzIuNTcsMjI5LjA2WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNTEyLjg3LDIyNS43OCA1NDYuMTMsMjMzLjA5IDUzOS4zMywyNDkuMDkgNTA2LjA3LDI0MS43OFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48ZWxsaXBzZSBjeD0iNTE1LjEzIiBjeT0iMjMxLjM2IiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTE1LjEzIDIzMS4zNikiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48ZWxsaXBzZSBjeD0iNTEyLjE4IiBjeT0iMjM4LjI5IiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTEyLjE4IDIzOC4yOSkiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48ZWxsaXBzZSBjeD0iNTIzLjM5IiBjeT0iMjMzLjE3IiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTIzLjM5IDIzMy4xNykiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48ZWxsaXBzZSBjeD0iNTIwLjQ1IiBjeT0iMjQwLjExIiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTIwLjQ1IDI0MC4xMSkiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48ZWxsaXBzZSBjeD0iNTMxLjY2IiBjeT0iMjM0Ljk5IiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTMxLjY2IDIzNC45OSkiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48ZWxsaXBzZSBjeD0iNTI4LjcxIiBjeT0iMjQxLjkzIiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTI4LjcxIDI0MS45MykiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48ZWxsaXBzZSBjeD0iNTM5LjkyIiBjeT0iMjM2LjgxIiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTM5LjkyIDIzNi44MSkiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48ZWxsaXBzZSBjeD0iNTM2Ljk3IiBjeT0iMjQzLjc0IiByeD0iMy4xMCIgcnk9IjIuMjMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNTM2Ljk3IDI0My43NCkiIGZpbGw9IiM4YmFjYmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIwLjciLz48cGF0aCBkPSJNMjM4Ljc1LDIwNC40MCAzNTQuODUsMjI5Ljk0IDMzNi4wMywyNzQuMjEgMjE5Ljk0LDI0OC42N1oiIGZpbGw9IiMyNjNmNTAiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjM3LjQyLDIyMC42MSAyNTQuMzcsMjI0LjM0IDI0My40MywyNTAuMDkgMjI2LjQ4LDI0Ni4zNloiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48ZWxsaXBzZSBjeD0iMjQxLjY5IiBjeT0iMjMyLjM4IiByeD0iNS4zMiIgcnk9IjMuODMiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgMjQxLjY5IDIzMi4zOCkiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCBkPSJNMjI3LjE4LDI0Ni4zNSAyMjcuMTgsMjMxLjEyIDI0Mi44NiwyMzQuNTYgMjQyLjg2LDI0OS44MFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTI0Mi44NiwyNDkuODAgMjQyLjg2LDIzNC41NiAyNDUuNjQsMjI4LjAxIDI0NS42NCwyNDMuMjVaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0yMjkuOTYsMjI0LjU2IDI0NS42NCwyMjguMDEgMjQyLjg2LDIzNC41NiAyMjcuMTgsMjMxLjEyWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMjMzLjAzLDIyNC44MyAyNDIuNzcsMjI2Ljk4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjk2NTYiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0yNTkuNzcsMjI1LjUyIDI3Ni43MiwyMjkuMjUgMjY1Ljc4LDI1NS4wMSAyNDguODMsMjUxLjI4WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxlbGxpcHNlIGN4PSIyNjQuMDQiIGN5PSIyMzcuMjkiIHJ4PSI1LjMyIiByeT0iMy44MyIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCAyNjQuMDQgMjM3LjI5KSIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik0yNDkuNTMsMjUxLjI3IDI0OS41MywyMzYuMDMgMjY1LjIxLDIzOS40OCAyNjUuMjEsMjU0LjcxWiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNMjY1LjIxLDI1NC43MSAyNjUuMjEsMjM5LjQ4IDI2Ny45OSwyMzIuOTMgMjY3Ljk5LDI0OC4xNloiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTI1Mi4zMSwyMjkuNDggMjY3Ljk5LDIzMi45MyAyNjUuMjEsMjM5LjQ4IDI0OS41MywyMzYuMDNaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik0yNTUuMzgsMjI5Ljc1IDI2NS4xMiwyMzEuODkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTI4Mi4xMywyMzAuNDQgMjk5LjA3LDIzNC4xNyAyODguMTMsMjU5LjkyIDI3MS4xOCwyNTYuMTlaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGVsbGlwc2UgY3g9IjI4Ni4zOSIgY3k9IjI0Mi4yMSIgcng9IjUuMzIiIHJ5PSIzLjgzIiB0cmFuc2Zvcm09InJvdGF0ZSgxMi40IDI4Ni4zOSAyNDIuMjEpIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTI3MS44OCwyNTYuMTggMjcxLjg4LDI0MC45NSAyODcuNTYsMjQ0LjM5IDI4Ny41NiwyNTkuNjNaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0yODcuNTYsMjU5LjYzIDI4Ny41NiwyNDQuMzkgMjkwLjM0LDIzNy44NCAyOTAuMzQsMjUzLjA4WiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNMjc0LjY2LDIzNC4zOSAyOTAuMzQsMjM3Ljg0IDI4Ny41NiwyNDQuMzkgMjcxLjg4LDI0MC45NVoiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTI3Ny43MywyMzQuNjYgMjg3LjQ3LDIzNi44MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMjkzLjg3LDI2MS42OCAyOTMuODcsMjUxLjkxIDMzMy40OCwyNjAuNjIgMzMzLjQ4LDI3MC40MFoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTMzMy40OCwyNzAuNDAgMzMzLjQ4LDI2MC42MiAzMzYuOTIsMjUyLjU1IDMzNi45MiwyNjIuMzJaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0yOTcuMzAsMjQzLjgzIDMzNi45MiwyNTIuNTUgMzMzLjQ4LDI2MC42MiAyOTMuODcsMjUxLjkxWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNMzg0LjQ5LDIzNy4yMCA1MTEuNTQsMjY1LjE1IDQ5Mi44OSwzMDkuMDQgMzY1Ljg0LDI4MS4wOVoiIGZpbGw9IiMyNjNmNTAiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48ZWxsaXBzZSBjeD0iNDM4LjY2IiBjeT0iMjczLjExIiByeD0iMTkuMDYiIHJ5PSIxMy43MSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCA0MzguNjYgMjczLjExKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTc3NTg4IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik00MjkuODcsMjUwLjE4IDQ0Mi41OCwyNTIuOTggNDM4LjcwLDI2Mi4xMiA0MjUuOTgsMjU5LjMzWiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0zOTYuNDYsMjc0LjgzIDQwOS4xNywyNzcuNjMgNDA1LjI5LDI4Ni43NyAzOTIuNTgsMjgzLjk4WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik00NTEuMDYsMjU0Ljg0IDQ2My43NywyNTcuNjQgNDU5Ljg4LDI2Ni43OCA0NDcuMTcsMjYzLjk5WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0zOTYuMjAsMjUyLjI4IDM5Ni4yMCwyNDUuMzUgNDA1LjczLDI0Ny40NSA0MDUuNzMsMjU0LjM3WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNDA1LjczLDI1NC4zNyA0MDUuNzMsMjQ3LjQ1IDQwOC42NSwyNDAuNTkgNDA4LjY1LDI0Ny41MloiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTM5OS4xMiwyMzguNDkgNDA4LjY1LDI0MC41OSA0MDUuNzMsMjQ3LjQ1IDM5Ni4yMCwyNDUuMzVaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik00MTYuNjgsMjg1Ljg2IDQxNi42OCwyNzguOTMgNDI2LjIxLDI4MS4wMyA0MjYuMjEsMjg3Ljk2WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNDI2LjIxLDI4Ny45NiA0MjYuMjEsMjgxLjAzIDQyOS4xMywyNzQuMTcgNDI5LjEzLDI4MS4xMFoiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQxOS41OSwyNzIuMDggNDI5LjEzLDI3NC4xNyA0MjYuMjEsMjgxLjAzIDQxNi42OCwyNzguOTNaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxwYXRoIGQ9Ik00NTMuMzQsMjc5LjE4IDQ1My4zNCwyNzIuMjUgNDYyLjg3LDI3NC4zNSA0NjIuODcsMjgxLjI3WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNDYyLjg3LDI4MS4yNyA0NjIuODcsMjc0LjM1IDQ2NS43OSwyNjcuNDkgNDY1Ljc5LDI3NC40MVoiIGZpbGw9IiMyNDNmNTMiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQ1Ni4yNiwyNjUuMzkgNDY1Ljc5LDI2Ny40OSA0NjIuODcsMjc0LjM1IDQ1My4zNCwyNzIuMjVaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS40NSIvPjxlbGxpcHNlIGN4PSI0ODkuODEiIGN5PSIyODIuNzMiIHJ4PSI3LjY1IiByeT0iNS41MCIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCA0ODkuODEgMjgyLjczKSIgZmlsbD0iI2ZmOTY1NiIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik01MzEuMTcsMjkxLjQ2IDUzMS4xNywyOTEuNDYgNTY2LjQ0LDI4Ny4yMSA1NjYuNDQsMjk5LjIyWiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTM3Ljk3LDI3NS40NiA1NzMuMjQsMjcxLjIxIDU2Ni40NCwyODcuMjEgNTMxLjE3LDI5MS40NloiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNTQzLjg1LDI3NC43NSA1MzcuMDUsMjkwLjc1IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01NDkuNzMsMjc0LjA0IDU0Mi45MywyOTAuMDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU1NS42MSwyNzMuMzMgNTQ4LjgxLDI4OS4zNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTYxLjQ5LDI3Mi42MyA1NTQuNjgsMjg4LjYzIiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01NjcuMzYsMjcxLjkyIDU2MC41NiwyODcuOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU2Ni40NCwyOTkuMjIgNTY2LjQ0LDI4Ny4yMSA1ODQuMzQsMjkxLjE1IDU4NC4zNCwzMDMuMTVaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01ODQuMzQsMzAzLjE1IDU4NC4zNCwyOTEuMTUgNTkxLjE1LDI3NS4xNSA1OTEuMTUsMjg3LjE1WiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTczLjI0LDI3MS4yMSA1OTEuMTUsMjc1LjE1IDU4NC4zNCwyOTEuMTUgNTY2LjQ0LDI4Ny4yMVoiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTU4NC4zNCwzMDMuMTUgNTg0LjM0LDI5MS4xNSA2MTkuNTEsMzEwLjg5IDYxOS41MSwzMTAuODlaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01OTEuMTUsMjc1LjE1IDYyNi4zMSwyOTQuODkgNjE5LjUxLDMxMC44OSA1ODQuMzQsMjkxLjE1WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Ik01NzYuNTAsMjc1LjI2IDU4MS4xMywyODEuMjggNTcyLjYyLDI4NC40MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik01MjIuODEsMzExLjEyIDUyMi44MSwzMTEuMTIgNTU4LjA5LDMwNi44NyA1NTguMDksMzE4Ljg4WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTI5LjYxLDI5NS4xMiA1NjQuODksMjkwLjg3IDU1OC4wOSwzMDYuODcgNTIyLjgxLDMxMS4xMloiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNTU4LjA5LDMxOC44OCA1NTguMDksMzA2Ljg3IDU3NS45OSwzMTAuODEgNTc1Ljk5LDMyMi44MVoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU3NS45OSwzMjIuODEgNTc1Ljk5LDMxMC44MSA1ODIuNzksMjk0LjgxIDU4Mi43OSwzMDYuODFaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01NjQuODksMjkwLjg3IDU4Mi43OSwyOTQuODEgNTc1Ljk5LDMxMC44MSA1NTguMDksMzA2Ljg3WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNTc1Ljk5LDMyMi44MSA1NzUuOTksMzEwLjgxIDYxMS4xNiwzMzAuNTUgNjExLjE2LDMzMC41NVoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU4Mi43OSwyOTQuODEgNjE3Ljk2LDMxNC41NSA2MTEuMTYsMzMwLjU1IDU3NS45OSwzMTAuODFaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTU4OC42NSwyOTguMTAgNTgxLjg1LDMxNC4xMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTk0LjUxLDMwMS4zOSA1ODcuNzEsMzE3LjM5IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik02MDAuMzcsMzA0LjY4IDU5My41NywzMjAuNjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTYwNi4yNCwzMDcuOTcgNTk5LjQzLDMyMy45NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNjEyLjEwLDMxMS4yNiA2MDUuMzAsMzI3LjI2IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik01NzQuOTMsMjk2LjQxIDU2Ni40MiwyOTkuNTQgNTcxLjA0LDMwNS41NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik03MDkuNDUsMjM2LjEwIDg0NS4wMywyNjUuOTIgODA3Ljk1LDM1My4xNiA2NzIuMzYsMzIzLjM0WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjNTc3NTg4IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik03MTIuMzEsMjM1Ljg5IDcxMi4zMSwyMzUuMTMgNzkwLjI3LDIyMS40OSA3OTAuMjcsMjUzLjA0WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNzIxLjMxLDIxMy45NCA3OTkuMjgsMjAwLjMxIDc5MC4yNywyMjEuNDkgNzEyLjMxLDIzNS4xM1oiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNzM2Ljg0LDIxNS44NyA3NDEuNDYsMjIxLjg4IDczMi45NSwyMjUuMDEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNzU0LjEwLDIxMi44MSA3NTguNzMsMjE4LjgzIDc1MC4yMiwyMjEuOTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNzcxLjM3LDIwOS43NiA3NzUuOTksMjE1Ljc4IDc2Ny40OCwyMTguOTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNzkwLjI3LDI1My4wNCA3OTAuMjcsMjIxLjQ5IDg0Ny40OCwyMzQuMDcgODQ3LjQ4LDI2NS42MloiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTg0Ny40OCwyNjUuNjIgODQ3LjQ4LDIzNC4wNyA4NTYuNDgsMjEyLjg5IDg1Ni40OCwyNDQuNDRaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik03OTkuMjgsMjAwLjMxIDg1Ni40OCwyMTIuODkgODQ3LjQ4LDIzNC4wNyA3OTAuMjcsMjIxLjQ5WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNzk5LjQyLDI5NC4yMSA3OTkuNDIsMjYyLjY2IDgzMi4yNSwyNjkuODkgODMyLjI1LDMwMS40M1oiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTgzMi4yNSwzMDEuNDMgODMyLjI1LDI2OS44OSA4NDcuNDgsMjM0LjA3IDg0Ny40OCwyNjUuNjJaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik04MTQuNjQsMjI2Ljg1IDg0Ny40OCwyMzQuMDcgODMyLjI1LDI2OS44OSA3OTkuNDIsMjYyLjY2WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNjk5LjEyLDI3Mi42NSA2OTkuMTIsMjQ0LjM0IDcyOS45NSwyNTEuMTIgNzI5Ljk1LDI3OS40M1oiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTcyOS45NSwyNzkuNDMgNzI5Ljk1LDI1MS4xMiA3MzcuMTAsMjM0LjI4IDczNy4xMCwyNjIuNTlaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik03MDYuMjgsMjI3LjUwIDczNy4xMCwyMzQuMjggNzI5Ljk1LDI1MS4xMiA2OTkuMTIsMjQ0LjM0WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNzMxLjY5LDI3NS4zMiA3MzEuNjksMjQ3LjAwIDgwMC45NywyNTkuMDEgODAwLjk3LDI5MC41NVoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTczNC45NywyMzkuMzEgODA0LjI0LDI1MS4zMSA4MDAuOTcsMjU5LjAxIDczMS42OSwyNDcuMDBaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTc0Ny4yNSwyMzguMzEgNzQ3LjI1LDIyMC45OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEuNyIvPjxlbGxpcHNlIGN4PSI3NDcuMjUiIGN5PSIyMzguMzEiIHJ4PSI2LjQzIiByeT0iNC42MiIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNCA3NDcuMjUgMjM4LjMxKSIgZmlsbD0iI2ZmOTY1NiIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik03ODMuNDgsMjQ2LjI3IDc4My40OCwyMjguOTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxLjciLz48ZWxsaXBzZSBjeD0iNzgzLjQ4IiBjeT0iMjQ2LjI3IiByeD0iNi40MyIgcnk9IjQuNjIiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNzgzLjQ4IDI0Ni4yNykiIGZpbGw9IiNmZjk2NTYiIHN0cm9rZT0iI2ZmOTY1NiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCBkPSJNNjgxLjU3LDMxMy45NSA2ODEuNTcsMjk1LjE4IDcxMi4zOSwzMDEuOTYgNzEyLjM5LDMyMC43M1oiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTcxMi4zOSwzMjAuNzMgNzEyLjM5LDMwMS45NiA3MjkuODIsMjYwLjk2IDcyOS44MiwyNzkuNzRaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik02OTguOTksMjU0LjE4IDcyOS44MiwyNjAuOTYgNzEyLjM5LDMwMS45NiA2ODEuNTcsMjk1LjE4WiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNzM1LjMxLDMxOC4yMSA3MzUuMDIsMzE5LjgxIDczNC4xNSwzMjEuMzEgNzMyLjc4LDMyMi42MCA3MzAuOTksMzIzLjU5IDcyOC45MSwzMjQuMjEgNzI2LjY3LDMyNC40MiA3MjQuNDQsMzI0LjIxIDcyMi4zNSwzMjMuNTkgNzIwLjU2LDMyMi42MCA3MTkuMTksMzIxLjMyIDcxOC4zMywzMTkuODIgNzE4LjAzLDMxOC4yMSA3MTguMDMsMzAxLjgyIDcxOC4zMywzMDMuNDMgNzE5LjE5LDMwNC45MyA3MjAuNTYsMzA2LjIxIDcyMi4zNSwzMDcuMjAgNzI0LjQ0LDMwNy44MiA3MjYuNjcsMzA4LjAzIDcyOC45MSwzMDcuODIgNzMwLjk5LDMwNy4yMCA3MzIuNzgsMzA2LjIxIDczNC4xNSwzMDQuOTIgNzM1LjAyLDMwMy40MiA3MzUuMzEsMzAxLjgyWiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48ZWxsaXBzZSBjeD0iNzI2LjY3IiBjeT0iMzAxLjgyIiByeD0iOC42NCIgcnk9IjYuMjIiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNzI2LjY3IDMwMS44MikiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjkiLz48cGF0aCBkPSJNNzU1LjQyLDMyOC4xMyA3NTUuMTIsMzI5Ljc0IDc1NC4yNiwzMzEuMjMgNzUyLjg5LDMzMi41MiA3NTEuMTAsMzMzLjUxIDc0OS4wMiwzMzQuMTMgNzQ2Ljc4LDMzNC4zNCA3NDQuNTQsMzM0LjEzIDc0Mi40NiwzMzMuNTEgNzQwLjY3LDMzMi41MiA3MzkuMzAsMzMxLjI0IDczOC40MywzMjkuNzQgNzM4LjE0LDMyOC4xMyA3MzguMTQsMzE0LjgyIDczOC40MywzMTYuNDMgNzM5LjMwLDMxNy45MyA3NDAuNjcsMzE5LjIxIDc0Mi40NiwzMjAuMjAgNzQ0LjU0LDMyMC44MiA3NDYuNzgsMzIxLjAzIDc0OS4wMiwzMjAuODIgNzUxLjEwLDMyMC4yMCA3NTIuODksMzE5LjIxIDc1NC4yNiwzMTcuOTIgNzU1LjEyLDMxNi40MiA3NTUuNDIsMzE0LjgxWiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48ZWxsaXBzZSBjeD0iNzQ2Ljc4IiBjeT0iMzE0LjgyIiByeD0iOC42NCIgcnk9IjYuMjIiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNzQ2Ljc4IDMxNC44MikiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjkiLz48cGF0aCBkPSJNNzc5Ljc3LDMyOC4wNyA3NzkuNDcsMzI5LjY3IDc3OC42MSwzMzEuMTcgNzc3LjI0LDMzMi40NiA3NzUuNDUsMzMzLjQ1IDc3My4zNywzMzQuMDcgNzcxLjEzLDMzNC4yOCA3NjguODksMzM0LjA3IDc2Ni44MSwzMzMuNDUgNzY1LjAyLDMzMi40NiA3NjMuNjUsMzMxLjE4IDc2Mi43OCwzMjkuNjggNzYyLjQ5LDMyOC4wNyA3NjIuNDksMzE4LjQ1IDc2Mi43OCwzMjAuMDYgNzYzLjY1LDMyMS41NiA3NjUuMDIsMzIyLjg1IDc2Ni44MSwzMjMuODMgNzY4Ljg5LDMyNC40NSA3NzEuMTMsMzI0LjY2IDc3My4zNywzMjQuNDUgNzc1LjQ1LDMyMy44MyA3NzcuMjQsMzIyLjg0IDc3OC42MSwzMjEuNTYgNzc5LjQ3LDMyMC4wNiA3NzkuNzcsMzE4LjQ1WiIgZmlsbD0iIzFiMzAzZiIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48ZWxsaXBzZSBjeD0iNzcxLjEzIiBjeT0iMzE4LjQ1IiByeD0iOC42NCIgcnk9IjYuMjIiIHRyYW5zZm9ybT0icm90YXRlKDEyLjQgNzcxLjEzIDMxOC40NSkiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjkiLz48cGF0aCBkPSJNNzcyLjE0LDM2MS4xMiA3NzIuMTQsMzUzLjQyIDgwMy45MiwzNjAuNDEgODAzLjkyLDM2OC4xMVoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTgwMy45MiwzNjguMTEgODAzLjkyLDM2MC40MSA4MjAuNjAsMzIxLjE3IDgyMC42MCwzMjguODdaIiBmaWxsPSIjMjQzZjUzIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik03ODguODIsMzE0LjE4IDgyMC42MCwzMjEuMTcgODAzLjkyLDM2MC40MSA3NzIuMTQsMzUzLjQyWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuNDUiLz48cGF0aCBkPSJNNzQ3LjM4LDM1OS40MiA3NDcuMzgsMzUzLjQyIDc3MC42OCwzNTYuODUgNzcwLjY4LDM2NC41NVoiIGZpbGw9IiMxYjMwM2YiIHN0cm9rZT0iIzhiYWNiZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTc1NC42NiwzMzYuMjggNzc3Ljk3LDMzOS43MSA3NzAuNjgsMzU2Ljg1IDc0Ny4zOCwzNTMuNDJaIiBmaWxsPSIjMzk1NTY5IiBzdHJva2U9IiNkOWViZjEiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTY4NS43NSwzNDYuMzcgNjg1Ljc1LDM0MC4zNyA3NDcuMTgsMzUzLjg4IDc0Ny4xOCwzNTkuODhaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik03NDcuMTgsMzU5Ljg4IDc0Ny4xOCwzNTMuODggNzU0LjgzLDMzNS44OSA3NTQuODMsMzQxLjkwWiIgZmlsbD0iIzI0M2Y1MyIgc3Ryb2tlPSIjOGJhY2JlIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNjkzLjM5LDMyMi4zOCA3NTQuODMsMzM1Ljg5IDc0Ny4xOCwzNTMuODggNjg1Ljc1LDM0MC4zN1oiIGZpbGw9IiMzOTU1NjkiIHN0cm9rZT0iI2Q5ZWJmMSIgc3Ryb2tlLXdpZHRoPSIxLjQ1Ii8+PHBhdGggZD0iTTY1NC4xNiwzMzguOTIgNjU0LjE2LDMzOC45MiA2ODUuOTQsMzM5LjkxIDY4NS45NCwzNDUuOTFaIiBmaWxsPSIjMWIzMDNmIiBzdHJva2U9IiM4YmFjYmUiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik02NjEuNDUsMzIxLjc4IDY5My4yMywzMjIuNzYgNjg1Ljk0LDMzOS45MSA2NTQuMTYsMzM4LjkyWiIgZmlsbD0iIzM5NTU2OSIgc3Ryb2tlPSIjZDllYmYxIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Ik03MTkuOTQsMzMzLjA3IDcxMS40MywzMzYuMjAgNzE2LjA1LDM0Mi4yMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik03MjguNzMsMzM1LjAwIDcyMC4yMiwzMzguMTMgNzI0Ljg1LDM0NC4xNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5NjU2IiBzdHJva2Utd2lkdGg9IjIuMiIvPjwvc3ZnPg=="},"spatial":[[-1,"block",-36,-9,38,10,0,-0.67,"#213747"],[-1,"stroke",[[-18,-9],[-18,-1.8]],"#577588",1.4],[-1,"stroke",[[-18,1.8],[-18,10]],"#577588",1.4],[-1,"stroke",[[22,-9],[22,-1.8]],"#577588",1.4],[-1,"stroke",[[22,1.8],[22,10]],"#577588",1.4],[-1,"stroke",[[-17.3,-2.4],[21.4,-2.4]],"#577588",1,{"dash":"4 6"}],[-1,"stroke",[[-17.3,2.56],[21.4,2.56]],"#577588",1,{"dash":"4 6"}],[-1,"stroke",[[-35.5,-8.55],[-35.5,9.5]],"#8bacbe",1.3],[-1,"stroke",[[37.5,-8.55],[37.5,9.5]],"#8bacbe",1.3],[5,"stroke",[[-29.3,-6.800000000000001,4.1],[-29.780283987614848,-6.7764051606937645,4.016249999999999],[-30.25594257787903,-6.705847873975829,3.9324999999999997],[-30.722394918546865,-6.589007645087824,3.8487499999999994],[-31.17514881858894,-6.427009709305306,3.7649999999999997],[-31.60984401044739,-6.22141419530694,3.6812499999999995],[-32.02229414179605,-5.974201100282471,3.5974999999999997],[-32.40852709240186,-5.687751221477411,3.5137499999999995],[-32.764823227814084,-5.3648232278140835,3.4299999999999997],[-33.08775122147741,-5.008527092401863,3.3462499999999995],[-33.37420110028247,-4.6222941417960515,3.2624999999999997],[-33.62141419530694,-4.209844010447389,3.1787499999999995],[-33.82700970930531,-3.7751488185889404,3.0949999999999998],[-33.989007645087824,-3.3223949185468653,3.0112499999999995],[-34.10584787397583,-2.855942577879029,2.9274999999999993],[-34.17640516069377,-2.3802839876148476,2.8437499999999996],[-34.2,-1.9000000000000001,2.76],[-34.2,3.1,1.87],[-34.17640516069377,3.5410771314830227,1.785625],[-34.10584787397583,3.9779064490725773,1.7012500000000002],[-33.989007645087824,4.406281047645081,1.616875],[-33.82700970930531,4.822075445642904,1.5325000000000002],[-33.62141419530694,5.221285315716989,1.448125],[-33.37420110028247,5.60006604858821,1.36375],[-33.08775122147741,5.954769778736405,1.279375],[-32.764823227814084,6.281980515339464,1.195],[-32.40852709240186,6.5785470401323165,1.1106250000000002],[-32.02229414179605,6.8416132553614535,1.02625],[-31.60984401044739,7.068645689567598,0.941875],[-31.17514881858894,7.2574578963007905,0.8574999999999999],[-30.722394918546865,7.406231510794941,0.7731250000000001],[-30.25594257787903,7.5135337618145375,0.68875],[-29.780283987614848,7.578331270024886,0.6043750000000001],[-29.3,7.6,0.52],[-24.4,7.6,0.08]],"#d9ebf1",24],[5,"stroke",[[-29.3,-6.800000000000001,4.1],[-29.780283987614848,-6.7764051606937645,4.016249999999999],[-30.25594257787903,-6.705847873975829,3.9324999999999997],[-30.722394918546865,-6.589007645087824,3.8487499999999994],[-31.17514881858894,-6.427009709305306,3.7649999999999997],[-31.60984401044739,-6.22141419530694,3.6812499999999995],[-32.02229414179605,-5.974201100282471,3.5974999999999997],[-32.40852709240186,-5.687751221477411,3.5137499999999995],[-32.764823227814084,-5.3648232278140835,3.4299999999999997],[-33.08775122147741,-5.008527092401863,3.3462499999999995],[-33.37420110028247,-4.6222941417960515,3.2624999999999997],[-33.62141419530694,-4.209844010447389,3.1787499999999995],[-33.82700970930531,-3.7751488185889404,3.0949999999999998],[-33.989007645087824,-3.3223949185468653,3.0112499999999995],[-34.10584787397583,-2.855942577879029,2.9274999999999993],[-34.17640516069377,-2.3802839876148476,2.8437499999999996],[-34.2,-1.9000000000000001,2.76],[-34.2,3.1,1.87],[-34.17640516069377,3.5410771314830227,1.785625],[-34.10584787397583,3.9779064490725773,1.7012500000000002],[-33.989007645087824,4.406281047645081,1.616875],[-33.82700970930531,4.822075445642904,1.5325000000000002],[-33.62141419530694,5.221285315716989,1.448125],[-33.37420110028247,5.60006604858821,1.36375],[-33.08775122147741,5.954769778736405,1.279375],[-32.764823227814084,6.281980515339464,1.195],[-32.40852709240186,6.5785470401323165,1.1106250000000002],[-32.02229414179605,6.8416132553614535,1.02625],[-31.60984401044739,7.068645689567598,0.941875],[-31.17514881858894,7.2574578963007905,0.8574999999999999],[-30.722394918546865,7.406231510794941,0.7731250000000001],[-30.25594257787903,7.5135337618145375,0.68875],[-29.780283987614848,7.578331270024886,0.6043750000000001],[-29.3,7.6,0.52],[-24.4,7.6,0.08]],"#395569",21],[5,"stroke",[[-29.3,-6.800000000000001,4.1],[-29.780283987614848,-6.7764051606937645,4.016249999999999],[-30.25594257787903,-6.705847873975829,3.9324999999999997],[-30.722394918546865,-6.589007645087824,3.8487499999999994],[-31.17514881858894,-6.427009709305306,3.7649999999999997],[-31.60984401044739,-6.22141419530694,3.6812499999999995],[-32.02229414179605,-5.974201100282471,3.5974999999999997],[-32.40852709240186,-5.687751221477411,3.5137499999999995],[-32.764823227814084,-5.3648232278140835,3.4299999999999997],[-33.08775122147741,-5.008527092401863,3.3462499999999995],[-33.37420110028247,-4.6222941417960515,3.2624999999999997],[-33.62141419530694,-4.209844010447389,3.1787499999999995],[-33.82700970930531,-3.7751488185889404,3.0949999999999998],[-33.989007645087824,-3.3223949185468653,3.0112499999999995],[-34.10584787397583,-2.855942577879029,2.9274999999999993],[-34.17640516069377,-2.3802839876148476,2.8437499999999996],[-34.2,-1.9000000000000001,2.76],[-34.2,3.1,1.87],[-34.17640516069377,3.5410771314830227,1.785625],[-34.10584787397583,3.9779064490725773,1.7012500000000002],[-33.989007645087824,4.406281047645081,1.616875],[-33.82700970930531,4.822075445642904,1.5325000000000002],[-33.62141419530694,5.221285315716989,1.448125],[-33.37420110028247,5.60006604858821,1.36375],[-33.08775122147741,5.954769778736405,1.279375],[-32.764823227814084,6.281980515339464,1.195],[-32.40852709240186,6.5785470401323165,1.1106250000000002],[-32.02229414179605,6.8416132553614535,1.02625],[-31.60984401044739,7.068645689567598,0.941875],[-31.17514881858894,7.2574578963007905,0.8574999999999999],[-30.722394918546865,7.406231510794941,0.7731250000000001],[-30.25594257787903,7.5135337618145375,0.68875],[-29.780283987614848,7.578331270024886,0.6043750000000001],[-29.3,7.6,0.52],[-24.4,7.6,0.08]],"#8bacbe",1.2,{"dash":"4 6"}],[5,"arrow",-26.6,7.6,0.32],[5,"block",-28.1,-8.2,-23.1,-3.2,4.15],[5,"block",-22.2,-7.7,-18.9,-4.28,4.04,0,"#263f50"],[5,"panel",-23.1,-6.6,-22.2,-5.3,4,"#395569","#8bacbe"],[5,"arrow",-21.2,-6,4.08,-1],[5,"arrow",-20.36,-6,4.08,-1],[5,"block",-30.79,-4.89,-29.009999999999998,-3.11,3.25],[5,"block",-32.39,-2.89,-30.61,-1.1099999999999999,2.6],[5,"block",-30.39,-0.29000000000000004,-28.61,1.49,1.92],[5,"block",-26.990000000000002,-1.74,-25.21,0.040000000000000036,1.22],[5,"block",-24.19,1.71,-22.41,3.49,0.6],[1,"panel",-16.8,-8.4,-5.1,-3.8],[1,"stroke",[[-16.2,-6.1],[-15.989999999999998,-5.861886478505681],[-15.78,-5.64],[-15.569999999999999,-5.449461761308376],[-15.36,-5.303256628518316],[-15.149999999999999,-5.211348239814057],[-14.94,-5.18],[-14.729999999999999,-5.211348239814057],[-14.52,-5.303256628518316],[-14.309999999999999,-5.449461761308376],[-14.1,-5.64],[-13.889999999999999,-5.861886478505681],[-13.68,-6.1],[-13.469999999999999,-6.338113521494319],[-13.26,-6.56],[-13.049999999999999,-6.7505382386916235],[-12.84,-6.8967433714816835],[-12.629999999999999,-6.988651760185943],[-12.42,-7.02],[-12.209999999999999,-6.988651760185943],[-12.0,-6.8967433714816835],[-11.79,-6.7505382386916235],[-11.579999999999998,-6.5600000000000005],[-11.37,-6.33811352149432],[-11.16,-6.1],[-10.95,-5.861886478505681],[-10.739999999999998,-5.64],[-10.53,-5.449461761308376],[-10.32,-5.303256628518316],[-10.11,-5.211348239814057],[-9.899999999999999,-5.18],[-9.69,-5.211348239814057],[-9.48,-5.303256628518316],[-9.27,-5.449461761308376],[-9.059999999999999,-5.64],[-8.85,-5.861886478505681],[-8.64,-6.1],[-8.43,-6.338113521494318],[-8.219999999999999,-6.559999999999999],[-8.01,-6.750538238691623],[-7.799999999999999,-6.8967433714816835],[-7.59,-6.988651760185942],[-7.379999999999999,-7.02],[-7.17,-6.988651760185943],[-6.959999999999999,-6.8967433714816835],[-6.75,-6.7505382386916235],[-6.539999999999999,-6.560000000000001],[-6.33,-6.338113521494319],[-6.119999999999999,-6.1000000000000005],[-5.91,-5.8618864785056815],[-5.699999999999999,-5.639999999999999]],"#8bacbe",1.4,{"dash":"3 4"}],[1,"disk",-14.8,-6.1,0.37,0.2,"#ff9656","#ff9656"],[1,"disk",-12.280000000000001,-6.1,0.37,0.2,"#ff9656","#ff9656"],[1,"disk",-9.760000000000002,-6.1,0.37,0.2,"#ff9656","#ff9656"],[1,"disk",-7.24,-6.1,0.37,0.2,"#ff9656","#ff9656"],[14,"block",-2.52,-5.3,5.68,-4.529999999999999,1.53],[14,"block",-2.52,-4.529999999999999,5.68,-3.7599999999999993,1.02],[14,"block",-2.52,-3.76,5.68,-2.9899999999999998,0.51],[14,"block",-2.84,-8.65,5.92,-5.56,5,0,"#4b697b"],[14,"stroke",[[-2.5,-5.54,2.5],[5.58,-5.54,2.5]],"#ff9656",2.5],[14,"stroke",[[-2.56,-5.53,2.6],[-2.56,-5.53,4.83]],"#8bacbe",1.45],[14,"stroke",[[-0.52,-5.53,2.6],[-0.52,-5.53,4.83]],"#8bacbe",1.45],[14,"stroke",[[1.55,-5.53,2.6],[1.55,-5.53,4.83]],"#8bacbe",1.45],[14,"stroke",[[3.6,-5.53,2.6],[3.6,-5.53,4.83]],"#8bacbe",1.45],[14,"stroke",[[5.6,-5.53,2.6],[5.6,-5.53,4.83]],"#8bacbe",1.45],[14,"block",6.03,-7.5,7.28,-7.08,2.55,{"ink":"#8bacbe"}],[14,"block",6.03,-7.08,7.28,-6.66,2.2666666666666666,{"ink":"#8bacbe"}],[14,"block",6.03,-6.66,7.28,-6.24,1.9833333333333332,{"ink":"#8bacbe"}],[14,"block",6.03,-6.24,7.28,-5.82,1.7,{"ink":"#8bacbe"}],[14,"block",6.03,-5.82,7.28,-5.4,1.4166666666666667,{"ink":"#8bacbe"}],[14,"block",6.03,-5.4,7.28,-4.98,1.1333333333333333,{"ink":"#8bacbe"}],[14,"block",6.03,-4.98,7.28,-4.5600000000000005,0.85,{"ink":"#8bacbe"}],[14,"block",6.03,-4.5600000000000005,7.28,-4.140000000000001,0.5666666666666667,{"ink":"#8bacbe"}],[14,"block",6.03,-4.140000000000001,7.28,-3.72,0.2833333333333333,{"ink":"#8bacbe"}],[13,"panel",8.3,-8.36,20.45,-3.71],[13,"drum",9.83,-6.11,0.86,0.23,"#ff9656"],[13,"drum",11.75,-5.34,0.86,0.5,"#d9ebf1"],[13,"drum",13.45,-6.66,0.86,0.74,"#d9ebf1"],[13,"drum",15.4,-5.4,0.86,1.02,"#d9ebf1"],[13,"drum",17.2,-6.56,0.86,0.77,"#d9ebf1"],[13,"drum",19.12,-5.97,0.86,0.26,"#ff9656"],[0,"panel",-16,-1.39,18.14,1.39,0,"#263f50","#d9ebf1",1.4],[0,"stroke",[[-14.4,-1.34],[-14.4,1.34]],"#d9ebf1",2.3],[0,"stroke",[[15.64,-1.34],[15.64,1.34]],"#d9ebf1",2.3],[0,"arrow",-10.2,0],[0,"arrow",-9.36,0],[0,"arrow",1.25,0],[0,"arrow",2.09,0],[0,"arrow",12,0],[0,"arrow",12.84,0],[0,"stroke",[[-12.8,0],[-12.0,0]],"#8bacbe",1.5],[0,"stroke",[[-7.9,0],[-7.1000000000000005,0]],"#8bacbe",1.5],[0,"stroke",[[-5.6,0],[-4.8,0]],"#8bacbe",1.5],[0,"stroke",[[-1.3,0],[-0.5,0]],"#8bacbe",1.5],[0,"stroke",[[4.8,0],[5.6,0]],"#8bacbe",1.5],[0,"stroke",[[10.68,0],[11.48,0]],"#8bacbe",1.5],[0,"block",-0.88,-1.17,-0.48,1.17,2.2,0,"#ff9656"],[0,"block",3.43,-0.86,4.32,0.86,0.49],[4,"panel",6.65,-1.05,9.79,1.05,0,"#1b303f","#8bacbe"],[4,"disk",7.05,-0.44,0.28,0,"#8bacbe","#8bacbe",0.7],[4,"disk",7.05,0.47000000000000003,0.28,0,"#8bacbe","#8bacbe",0.7],[4,"disk",7.83,-0.44,0.28,0,"#8bacbe","#8bacbe",0.7],[4,"disk",7.83,0.47000000000000003,0.28,0,"#8bacbe","#8bacbe",0.7],[4,"disk",8.61,-0.44,0.28,0,"#8bacbe","#8bacbe",0.7],[4,"disk",8.61,0.47000000000000003,0.28,0,"#8bacbe","#8bacbe",0.7],[4,"disk",9.39,-0.44,0.28,0,"#8bacbe","#8bacbe",0.7],[4,"disk",9.39,0.47000000000000003,0.28,0,"#8bacbe","#8bacbe",0.7],[2,"panel",-17.8,3.62,-6.84,9.43],[2,"panel",-17.32,5.6,-15.719999999999999,8.98,0,"#1b303f","#8bacbe"],[2,"disk",-16.52,6.9,0.48,0,"#395569","#8bacbe"],[2,"block",-17.259999999999998,8.1,-15.78,8.96,1.98],[2,"stroke",[[-16.98,8.07,2],[-16.06,8.07,2]],"#ff9656",2],[2,"panel",-15.21,5.6,-13.61,8.98,0,"#1b303f","#8bacbe"],[2,"disk",-14.41,6.9,0.48,0,"#395569","#8bacbe"],[2,"block",-15.15,8.1,-13.67,8.96,1.98],[2,"stroke",[[-14.870000000000001,8.07,2],[-13.95,8.07,2]],"#ff9656",2],[2,"panel",-13.100000000000001,5.6,-11.5,8.98,0,"#1b303f","#8bacbe"],[2,"disk",-12.3,6.9,0.48,0,"#395569","#8bacbe"],[2,"block",-13.040000000000001,8.1,-11.56,8.96,1.98],[2,"stroke",[[-12.760000000000002,8.07,2],[-11.84,8.07,2]],"#ff9656",2],[2,"block",-10.94,7.98,-7.2,9.04,1.27],[11,"panel",-4.014,3.71,7.98,9.47],[11,"disk",1.98,6.59,1.72,0,"none","#577588"],[11,"panel",0.38,4.07,1.58,5.27,0,"#1b303f","#8bacbe"],[11,"panel",-1.6,7.91,-0.4,9.11,0,"#1b303f","#8bacbe"],[11,"panel",2.38,4.07,3.58,5.27,0,"#1b303f","#8bacbe"],[11,"block",-2.45,4.31,-1.55,5.21,0.9],[11,"block",0.55,7.8,1.45,8.7,0.9],[11,"block",3.4699999999999998,6.03,4.37,6.930000000000001,0.9],[11,"disk",6.8,6.56,0.69,0.18,"#ff9656","#d9ebf1"],[12,"slope",10.64,13.97,4.25,6.35,0,1.56,6],[12,"block",13.97,4.25,15.66,6.35,1.56],[12,"slope",15.66,18.98,4.25,6.35,1.56,0,0],[12,"arrow",14.72,5.25,1.56,1],[12,"slope",10.64,13.97,6.83,8.93,0,1.56,0],[12,"block",13.97,6.83,15.66,8.93,1.56],[12,"slope",15.66,18.98,6.83,8.93,1.56,0,6],[12,"arrow",14.72,7.83,1.56,-1],[7,"panel",24,-5,36.8,6.45,0,"#1b303f","#577588"],[7,"slope",24.24,31.6,-7.88,-5.1,0.1,4.1],[7,"arrow",26.27,-6.48,1.1600000000000001],[7,"arrow",27.9,-6.48,2.05],[7,"arrow",29.53,-6.48,2.94],[7,"block",31.6,-7.88,37,-5.1,4.1],[7,"block",33.9,-5.1,37,-0.4,4.1],[7,"block",24.45,-2.55,27.36,-0.34,3.68],[7,"slope",27.36,33.9,-1.89,-0.88,3.68,4.1],[7,"stroke",[[28.7,-1.3,4.8],[28.7,-1.3,7.05]],"#8bacbe",1.7],[7,"disk",28.7,-1.3,0.58,4.8,"#ff9656","#ff9656"],[7,"stroke",[[32.12,-1.3,4.8],[32.12,-1.3,7.05]],"#8bacbe",1.7],[7,"disk",32.12,-1.3,0.58,4.8,"#ff9656","#ff9656"],[7,"block",24.45,-0.3,27.36,5.08,2.44],[7,"drum",28.5,4.4,0.78,2.13],[7,"drum",30.6,5.06,0.78,1.73],[7,"drum",32.7,4.41,0.78,1.25],[7,"block",34,3.2,37,8.35,1],[7,"slope",31.8,34,6.55,8.8,0.78,1],[7,"block",26,6.5,31.8,8.86,0.78],[7,"slope",23,26,6.55,8.8,0,0.78],[7,"arrow",28.37,7.7,0.8,-1],[7,"arrow",29.2,7.7,0.8,-1]]}</script>
+<script>// Start before the embedded GLB, Three.js and Rapier load. Reproject the
+// metre-space map commands from bake_map.py without a second GPU context.
+;(()=>{
+ const $=id=>document.getElementById(id)
+ const load=$('load'),model=$('model'),canvas=$('table'),flag=$('flag'),pins=$('beacons')
+ const explore=$('explore'),enter=$('enterLab')
+ const ctx=canvas.getContext('2d')
+ if(!ctx)return
+ const {spatial}=JSON.parse($('floorplan').textContent)
+ const {PI,min,max,sin,cos,abs,hypot}=Math
+ const clamp=(v,l,h)=>min(h,max(l,v))
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)')
+ // Label anchors sit on the feature, rather than on the approach where
+ // Pip spawns. IDs point to the unmodified controller starts.
+ const anchors=[
+  [0,'Sprint lane',-11.55,0,.05],[1,'Slalom',-11,-5.96,.72],
+  [12,'Inclines',14.78,6.55,1.56],[13,'Jump line',14.6,-6,1.2],
+  [11,'Button court',2,6.6,.05],[4,'Ball pit',8.22,0,.08],
+  [5,'Summit',-25.8,-5.75,4.16],[7,'Gauntlet',30.1,-1.25,4.05],
+  [2,'Charging bay',-13.2,7.7,1.8],[14,'Control room',1.5,-6.9,5]
+ ]
+ let queued=false,live=false
+ let yaw,pitch,w,h,scale,cx,cy,a,b,v,l,selected=0,preview,held,changed=0,spin=0,raf,closed=false
+ const controls=new AbortController()
+ const on=(node,event,handler)=>node.addEventListener(event,handler,{signal:controls.signal})
+ const point=([x,z,y=0])=>[cx+((x-1)*a-(z-.5)*b)*scale,cy+(((x-1)*b+(z-.5)*a)*v-y*l)*scale]
+ function path(points,fill,stroke,line=1,dash){
+  const shape=new Path2D()
+  for(const p of points)shape.lineTo(...point(p))
+  if(fill){
+   shape.closePath();ctx.fillStyle=fill;ctx.fill(shape)
+  }
+  if(stroke){
+   ctx.lineWidth=line;ctx.strokeStyle=stroke
+   if(dash)ctx.setLineDash(dash)
+   ctx.stroke(shape)
+   if(dash)ctx.setLineDash([])
+  }
+ }
+ const frost='#bbecff',edge='#74b3d3',fine='#59849d',navy='#102435',flame='#ff8746',peach='#ffcf93'
+ function plane(x,z,X,Z,y,fill,outline,line=1){
+  path([[x,z,y],[X,z,y],[X,Z,y],[x,Z,y]],fill,outline,line)
+ }
+ function orb(x,z,r,y,fill,outline,line=1){
+  const [u,t]=point([x,z,y])
+  ctx.beginPath();ctx.ellipse(u,t,r*scale,r*scale*v,0,0,2*PI)
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(outline){ctx.strokeStyle=outline;ctx.lineWidth=line;ctx.stroke()}
+ }
+ function shade(x,z,X,Z,y,active){
+  if(scale<4)return
+  const g=ctx.createLinearGradient(...point([x,z,y]),...point([X,Z,y]))
+  g.addColorStop(0,active?'#ffb269':'#659bbb')
+  g.addColorStop(1,active?'#f16a26':'#31516b')
+  return g
+ }
+ // A solid or wedge. Choose the visible cheeks from the orbit angle.
+ function solid(x,z,X,Z,top,H,base,active,deck){
+  const e=active?'#ff9654':'#6b9eb8',side=a>=0?Z:z,cap=b>=0?X:x,t=b>=0?H:top
+  path([[x,side,base],[X,side,base],[X,side,H],[x,side,top]],active?'#973e1b':'#122b40',e,.92)
+  path([[cap,z,base],[cap,Z,base],[cap,Z,t],[cap,z,t]],active?'#c85924':'#214866',e,.92)
+  path([[x,z,top],[X,z,H],[X,Z,H],[x,Z,top]],deck||shade(x,z,X,Z,top,active),active?peach:frost,1.17)
+ }
+ function base(){
+  const glow=ctx.createRadialGradient(cx,cy,4,cx,cy,scale*43)
+  glow.addColorStop(0,'#519fd437');glow.addColorStop(.8,'#4dadd816');glow.addColorStop(1,'#42779a00')
+  for(let i=-54;i<56;i+=2){
+   path([[i,-42,-2],[i,42,-2]],null,glow,.7)
+   path([[-54,i,-2],[54,i,-2]],null,glow,.7)
+  }
+  ctx.shadowBlur=30;ctx.shadowColor='#00121fee';ctx.shadowOffsetY=12
+  plane(-36,-9,38,10,-.8,'#030e1c',null)
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0
+  solid(-36,-9,38,10,-.27,-.27,-.94,false,'#3980a1')
+  solid(-36,-9,38,10,0,0,-.41,false,'#1d394f')
+  for(let i=-34;i<38;i+=2)path([[i,-9],[i,10]],null,'#a1eaff18',.69)
+  for(let i=-8;i<10;i+=2)path([[-36,i],[38,i]],null,'#a1eaff18',.69)
+  for(let x=-36;x<=38;x++){
+   for(const z of [-9,10])path([[x,z],[x,z+Math.sign(z)*(x%5===0?.7:.27)]],null,x%5===0?edge:fine,.94)
+  }
+  plane(-35.69,-8.7,37.69,9.7,0,null,'#84bdd79c',.8)
+ }
+ function ground([zone,kind,...p],active){
+  const [x,z,X,Z,y=0,fill]=p
+  const accent=active?peach:flame
+  if(kind==='panel'){
+   if(y>0)return
+   const dark=fill==='#1b303f'
+   plane(x,z,X,Z,0,active?'#ff7a3270':dark?navy:'#284a62',active?flame:edge,active?1.8:1)
+   if((X-x)>4&&(Z-z)>1){
+    const size=.35
+    plane(x+.19,z+.19,X-.19,Z-.19,0,null,active?'#ffc295':'#76acbf8a',.8)
+    for(let i=x+.55;i<X-.5;i+=.77){
+     const d=(i-x)%3.08<.25?size:.17
+     path([[i,z+.21],[i,z+.21+d]],null,active?'#ffeece':'#94c6db',.8)
+     path([[i,Z-.21],[i,Z-.21-d]],null,active?'#ffeece':'#94c6db',.8)
+    }
+   }
+   if(zone===0)for(let j=0;j<7;j++){
+    const at=-14.87+.23*j
+    plane(at,-1.34,at+.13,-.7,0,'#fce0cc',null)
+    plane(at,.7,at+.13,1.34,0,'#fce0cc',null)
+   }
+   if(zone===11)path([[1.98,3.94],[1.98,9.25]],null,edge,.87,[3,4])
+  }
+  if(kind==='stroke'){
+   const [pts,ink,line=1]=p
+   if(line>=10||pts[0].length===3)return
+   path(pts,null,ink==='#d9ebf1'?frost:fine,line*.94,p.at(-1)?.dash?[4,5]:null)
+  }
+  if(kind==='arrow'&&(X===0||X==null))arrow(...p)
+  if(kind==='disk'&&Z===0)orb(x,z,X,Z,y==='none'?null:active?flame:'#6797b4',active?accent:edge,1)
+ }
+ function arrow(x,z,y=0,k=1){
+  path([[x-.32*k,z-.6,y],[x+.3*k,z,y],[x-.32*k,z+.6,y]],null,flame,clamp(scale*.18,1.25,3.2))
+ }
+ // Build a ribbon from the banked return's centreline with height
+ // at each turn. It has thickness even at a low camera angle.
+ function bank(pts,active){
+  const rim=(p,i,d)=>{
+   const q=pts[max(0,i-1)],r=pts[min(pts.length-1,i+1)],x=r[0]-q[0],z=r[1]-q[1],n=d/hypot(x,z)
+   return [p[0]-z*n,p[1]+x*n,p[2]]
+  }
+  const left=pts.map((p,i)=>rim(p,i,-1.1)),right=pts.map((p,i)=>rim(p,i,1.1))
+  const shape=left.concat(right.slice().reverse())
+  path(shape.map(([x,z,y])=>[x,z,y-.31]),navy,edge,.9)
+  path(shape,active?'#ca622f':'#346c93',active?peach:frost,1.4)
+  path(pts,null,active?peach:'#a0d6f2',1.2,[5,6])
+  for(let i=1;i<pts.length;i+=5)path([left[i],right[i]],null,'#0a1e345e',.88)
+ }
+ function equipment([zone,kind,...p],active){
+  const [x,z,X,Z,y=0,base=0,fill]=p,rim=active?peach:frost
+  if(kind==='block'){
+   solid(x,z,X,Z,y,y,base,active||fill==='#ff9656')
+   if(zone===14&&y===5){
+    for(const t of [z,Z])if((t===Z)===(a>0)){
+     path([[x+.11,t,2.62],[X-.11,t,2.62],[X-.11,t,4.83],[x+.11,t,4.83]],'#122c40',edge,.83)
+     for(let i=x+.24;i<X;i+=1.33)path([[i,t,2.6],[i,t,4.85]],null,edge,.86)
+     path([[x,t,2.29],[X,t,2.29]],null,flame,1.7)
+    }
+   }
+   if(y>1.9&&X-x>1&&(Z-z)>.6){
+    plane(x+.17,z+.17,X-.17,Z-.17,y,null,rim,.83)
+    const mid=(x+X)/2,t=(z+Z)/2
+    for(let j=-1;j<=1;j++)path([[mid+j*.33-.11,t+.29,y],[mid+j*.33+.11,t-.29,y]],null,active?rim:flame,1.75)
+   }
+   if(y>=1.35&&zone===5&&X-x<2)plane(x+.24,z+.24,X-.24,Z-.24,y,null,rim,.85)
+   if(zone===2&&y>1.9){
+    const s=a>0?Z:z
+    path([[x+.09,s,.97],[X-.09,s,.97],[X-.09,s,1.72],[x+.09,s,1.72]],'#0b1c30',edge,.8)
+    path([[x+.24,s,1.26],[X-.24,s,1.26]],null,'#7af8fa',1.35)
+   }
+   if(zone===5&&y>=4){
+    const s=a>0?Z:z
+    for(let i=x+.27;i<X-.33;i+=.78){
+     path([[i,s,.24],[i,s,3.25],[i+.57,s,3.25],[i+.57,s,.24]],navy,edge,.64)
+     path([[i+.15,s,2.91],[i+.42,s,2.91]],null,frost,.88)
+    }
+   }
+   if(zone===0&&y>=2){
+    const side=b>0?X:x
+    for(let i=1;i<6;i++)path([[side,z,y*i/6],[side,Z,y*i/6]],null,peach,.64)
+    for(let i=1;i<7;i++)path([[side,z+(Z-z)*i/7,0],[side,z+(Z-z)*i/7,y]],null,peach,.64)
+   }
+  }else if(kind==='slope'){
+   // Slope arguments are x1, x2, z1, z2, rise1, rise2, treads.
+   solid(x,X,z,Z,y,base,0,active)
+   for(let i=1;i<(fill||0);i++){
+    const t=i/fill
+    path([[x+(z-x)*t,X,y+(base-y)*t],[x+(z-x)*t,Z,y+(base-y)*t]],null,rim,.84)
+   }
+  }else if(kind==='drum'){
+   const [u,t]=point([x,z,0]),top=t-Z*l*scale,r=X*scale
+   orb(x,z,X,0,navy,edge)
+   ctx.fillStyle=navy;ctx.fillRect(u-r,top,2*r,t-top)
+   path([[x-a*X,z+b*X,0],[x-a*X,z+b*X,Z]],null,edge)
+   path([[x+a*X,z-b*X,0],[x+a*X,z-b*X,Z]],null,edge)
+   orb(x,z,X,Z,active?'#fb783c':'#436b89',rim,1.34)
+   orb(x,z,X*.67,Z,y==='#ff9656'?flame:null,rim,.89)
+  }else if(kind==='disk'&&Z>0){
+   if(zone===1){
+    orb(x,z,X*1.17,.02,navy,edge,.76)
+    path([[x-a*X,z+b*X,0],[x+a*X,z-b*X,0],[x,z,.98]],active?'#fff2ce':flame,active?flame:peach,.8)
+   }else orb(x,z,X,Z,flame,peach)
+  }else if(kind==='panel'&&y>0)plane(x,z,X,Z,y,navy,edge)
+  else if(kind==='arrow'&&X>0)arrow(...p)
+  else if(kind==='stroke'&&p[0][0].length===3){
+   if(p[1]==='#ff9656')path(x,null,flame,1.67)
+   else if(x[0][2]===4.8)path(x,null,edge,1.13)
+  }
+ }
+ const deck=spatial.find(c=>c[1]==='stroke'&&c[4]===24)
+ const pieces=spatial.slice(1)
+ // One footprint per bay in floor metres. The two ends of Sprint share a
+ // start, with the landing pit occupying its own cell between them.
+ const cells=[
+  [5,-36,-9,-18,10,4.2], [7,22,-9,38,10,4.1],
+  [1,-18,-9,-4,-2.4,1], [14,-4,-9,7.8,-2.4,5], [13,7.8,-9,22,-2.4,1.1],
+  [0,-18,-2.4,6,2.56,0], [4,6,-2.4,10.5,2.56,0], [0,10.5,-2.4,22,2.56,0],
+  [2,-18,2.56,-5.4,10,2], [11,-5.4,2.56,9.3,10,.9], [12,9.3,2.56,22,10,1.56]
+ ]
+ const upper=[14,-2.84,-8.65,5.92,-5.56]
+ const bounds=anchors.map(([id,name,x,z,y])=>{
+  const button=document.createElement('button')
+  button.type='button';button.innerHTML='<i></i>';button.dataset.stop=id
+  button.setAttribute('aria-label',name)
+  const label=document.createElement('div')
+  label.className='caption';label.setAttribute('aria-hidden','true')
+  label.innerHTML='<span></span>';label.firstChild.textContent=name
+  pins.append(button,label)
+  on(button,'focus',()=>{if(!held&&button.matches(':focus-visible')){pointer=null;preview=id;wake()}})
+  on(button,'blur',()=>{if(!held){preview=undefined;wake()}})
+  on(button,'click',e=>{if(!e.detail)choose(id)})
+  return {button,label,id,name,x,z,y}
+ })
+ const light=new Float32Array(16)
+ light[selected]=1
+ let pointer,tilt=0,lift=0,aim=0,rise=0,lastTime=0
+ // Orthographic inverse at floor height. The upper silhouettes of tall
+ // bays remain reachable where they project beyond the edge of the floor.
+ function hit({clientX,clientY}){
+  const rect=canvas.getBoundingClientRect()
+  const u=((clientX-rect.left)*w/rect.width-cx)/scale
+  const t=((clientY-rect.top)*h/rect.height-cy)/(scale*v)
+  const x=1+a*u+b*t,z=.5-b*u+a*t
+  const inside=(x,z,[,x0,z0,x1,z1])=>x>=x0&&x<=x1&&z>=z0&&z<=z1
+  // When viewing from the back, the observation level can obscure the
+  // middle lane. Treat its upper storey as one continuous raised area.
+  if(inside(x+5*b*l/v,z+5*a*l/v,upper))return upper[0]
+  for(const cell of cells)if(inside(x,z,cell))return cell[0]
+  // Follow the ray to the nearest outside edge. Limit the overhang by
+  // the height of that bay, including when the user drags to a low angle.
+  const entryX=x< -36?(-36-x)/b:x>38?(38-x)/b:0
+  const entryZ=z< -9?(-9-z)/a:z>10?(10-z)/a:0
+  const distance=max(entryX,entryZ)
+  if(distance>0){
+   for(const cell of cells){
+    if(distance<=cell[5]*l/v&&inside(x+b*(distance+.001),z+a*(distance+.001),cell))return cell[0]
+   }
+  }
+ }
+ function highlight(){
+  for(const [id,x,z,X,Z] of cells){
+   if(!light[id])continue
+   ctx.globalAlpha=light[id]
+   plane(x+.12,z+.12,X-.12,Z-.12,0,'#ff873123','#ffb87a72',.9)
+   for(const [u,du] of [[x+.12,.85],[X-.12,-.85]]){
+    for(const [t,dt] of [[z+.12,.85],[Z-.12,-.85]])
+     path([[u+du,t],[u,t],[u,t+dt]],null,'#ffb071',1.55)
+   }
+  }
+  ctx.globalAlpha=1
+ }
+ function layers(draw,list){
+  for(const p of list){
+   const amount=light[p[0]]||0
+   draw(p,false)
+   if(amount){
+    ctx.globalAlpha=amount
+    draw(p,true)
+    ctx.globalAlpha=1
+   }
+  }
+ }
+ const floor=pieces.filter(p=>['panel','disk','stroke','arrow'].includes(p[1]))
+ function paint(){
+  ctx.clearRect(0,0,w,h)
+  ctx.lineJoin='round';ctx.lineCap='round'
+  base()
+  highlight()
+  layers(ground,floor)
+  // Soft contact at the foot of the towers, cabinets and pads.
+  for(const [,kind,x,z,X,Z,y] of pieces){
+   if(kind==='block')plane(x-.08,z-.03,X+y*.13,Z+y*.16,0,'#000c1c55',null)
+   if(kind==='drum')orb(x+.14,z+.14,X*1.07,0,'#000c1c55')
+  }
+  bank(deck[2],false)
+  if(light[5]){
+   ctx.globalAlpha=light[5];bank(deck[2],true);ctx.globalAlpha=1
+  }
+  layers(equipment,pieces)
+  const offset=canvas.offsetTop,head=model.offsetTop,active=preview??selected
+  model.style.cursor=live?(held?'grabbing':preview!=null?'pointer':''):''
+  flag.classList.toggle('away',active!==selected)
+  for(const {button,label,id,name,x,z,y} of bounds){
+   const [u,t]=point([x,z,y]),top=t+offset+head
+   button.style.transform='translate('+u+'px,'+(t+offset)+'px)'
+   if(button.getAttribute('aria-pressed')!==String(id===selected))button.setAttribute('aria-pressed',id===selected)
+   button.classList.toggle('preview',preview===id)
+   label.classList.toggle('show',active===id&&id!==selected)
+   // Give each preview its own anchored callout. The start flag only
+   // moves on explicit selection. Keep the cone mat clear above Sprint.
+   const tag=id===selected?flag:label
+   const safe=clamp(u,62,w-62)
+   const central=abs(safe-w*.5)<min(236,w*.46)
+   const room=top-(central?head+2:8)
+   const compact=room<clamp(innerHeight*.065,36,72)+70
+   const reach=id===0&&a>.65?scale*v*9.25:id===7?scale*v*6.75:clamp(scale*1.68,12,35)
+   const stem=clamp(reach,10,max(10,room-(compact?46:clamp(innerHeight*.065,36,72)+50)))
+   tag.style.setProperty('--stem',stem+'px')
+   tag.style.transform='translate('+safe+'px,'+(t+offset-9)+'px)'
+   if(id===selected){
+    flag.classList.toggle('compact',compact)
+    if($('startName').textContent!==name)$('startName').textContent=name
+   }
+  }
+ }
+ function wake(){
+  if(!closed&&!raf)raf=requestAnimationFrame(frame)
+ }
+ function frame(now){
+  raf=0
+  if(closed||!w||!h)return
+  const dt=clamp((now-lastTime)/1000,0,.04)
+  lastTime=now
+  const still=!live||reduce.matches
+  if(!held&&abs(spin)>.0006&&!still){
+   yaw+=spin*dt*60;spin*=Math.pow(.904,dt*60);wake()
+  }else if(!held)spin=0
+  const ease=(from,to,rate,epsilon)=>{
+   if(still||abs(to-from)<epsilon)return to
+   wake()
+   return to+(from-to)*Math.exp(-dt*rate)
+  }
+  tilt=ease(tilt,still?0:aim,11,.00015)
+  lift=ease(lift,still?0:rise,11,.00015)
+  a=cos(yaw+tilt);b=sin(yaw+tilt);v=sin(pitch+lift);l=cos(pitch+lift)
+  // Fit the manual orbit only. Pointer parallax never pumps the zoom.
+  const A=abs(cos(yaw)),B=abs(sin(yaw))
+  scale=min(w*.872/(74*A+19*B),h*.776/((74*B+19*A)*sin(pitch)+6*cos(pitch)),22)
+  cx=w*.5;cy=h*.502+scale*l*2.1
+  if(pointer&&!held)preview=hit(pointer)
+  for(const {id} of bounds)light[id]=ease(light[id],id===(preview??selected)?1:0,13,.004)
+  paint()
+ }
+ function choose(id){
+  selected=id;preview=undefined;changed=performance.now()
+  wake()
+ }
+ function resize(){
+  const dpr=min(document.documentElement.dataset.profile==='mobile'?1.25:2,devicePixelRatio||1),wasWide=w>h
+  const width=canvas.clientWidth,height=canvas.clientHeight
+  // Initial layout can emit a second resize with the same viewport.
+  // Resetting canvas.width would clear the already painted map.
+  if(w===width&&h===height&&canvas.width===Math.round(width*dpr)&&canvas.height===Math.round(height*dpr))return
+  w=width;h=height
+  if(yaw==null||wasWide!==(w>h)){
+   yaw=w>h?.342:1.176
+   pitch=w>h?.775:.888
+  }
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+  ctx.setTransform(dpr,0,0,dpr,0,0)
+  tilt=lift=aim=rise=0;pointer=null;preview=undefined
+  cancelAnimationFrame(raf);frame(performance.now())
+ }
+ // Only a discrete selection can repaint the cutaway during shader
+ // compilation. Hover and orbit are attached once the GPU is ready.
+ function queueMap(value){
+  queued=value
+  explore.setAttribute('aria-pressed',value)
+  explore.lastElementChild.textContent=value?'Map opens when ready':'Explore map'
+ }
+ explore.hidden=false
+ on(explore,'click',()=>queueMap(!queued))
+ on(window,'resize',resize)
+ on(model,'pointerdown',e=>{
+  if(held||e.button!==0)return
+  const marker=e.target.closest('button[data-stop]')
+  const target=marker?Number(marker.dataset.stop):hit(e)
+  held={id:e.pointerId,x:e.clientX,y:e.clientY,target,yaw,pitch,last:e.timeStamp,dx:0}
+  model.setPointerCapture(e.pointerId)
+  pointer=null
+  if(live){preview=target;aim=tilt;rise=lift;spin=0;wake()}
+ })
+ function leave(){
+  if(!held){pointer=null;preview=undefined;aim=rise=0;wake()}
+ }
+ function move(e){
+  if(!held){
+   if(e.pointerType==='touch')return
+   pointer={clientX:e.clientX,clientY:e.clientY}
+   aim=clamp(e.clientX/w*2-1,-1,1)*.078
+   rise=clamp((e.clientY-model.offsetTop)/model.clientHeight*2-1,-1,1)*.07
+   spin=0;wake()
+   return
+  }
+  if(held.id!==e.pointerId)return
+  const dx=e.clientX-held.x,dy=e.clientY-held.y
+  if(!held.moved&&hypot(dx,dy)<5)return
+  held.moved=true
+  const speed=4.25/max(430,w)
+  spin=clamp((dx-held.dx)*speed*16/max(9,e.timeStamp-held.last),-.041,.041)
+  held.last=e.timeStamp;held.dx=dx
+  yaw=held.yaw+dx*speed;pitch=clamp(held.pitch+dy*.005,.43,1.34)
+  preview=undefined;wake()
+ }
+ function release(e){
+  if(held?.id!==e.pointerId)return
+  const drag=held;held=null;preview=undefined
+  if(!live&&(e.type!=='pointerup'||hypot(e.clientX-drag.x,e.clientY-drag.y)>7))return
+  if(!drag.moved&&drag.target!=null&&e.type==='pointerup')choose(drag.target)
+  else{
+   changed=performance.now()
+   if(e.timeStamp-drag.last>=75||!drag.moved||e.type!=='pointerup')spin=0
+   aim=rise=0;wake()
+  }
+ }
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])on(model,event,release)
+ on(window,'keydown',e=>{
+  if(e.target===$('retry')||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.key==='Escape'){
+   if(live)enter.click()
+   else queueMap(false)
+   return
+  }
+  if(!live)return
+  if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault()
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight')yaw+=e.key==='ArrowRight'?.122:-.122
+   else pitch=clamp(pitch+(e.key==='ArrowDown'?.08:-.08),.43,1.34)
+   pointer=null;aim=rise=spin=0;changed=performance.now();wake()
+  }
+ })
+ resize()
+ load.arrive=async()=>{
+  // Let the last tap land before deciding whether to enter automatically.
+  const next=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+  await next();await next()
+  const ready=performance.now()
+  while((held||performance.now()-changed<320)&&performance.now()-ready<1200)await next()
+  if(queued){
+   live=true
+   load.classList.add('exploring')
+   explore.hidden=true;enter.hidden=false
+   on(model,'pointermove',move)
+   on(model,'pointerleave',leave)
+   bounds.find(item=>item.id===selected).button.focus({preventScroll:true})
+   await new Promise(resolve=>on(enter,'click',resolve))
+   enter.disabled=true
+  }
+  // Freeze the current view for the handoff so a hover never flashes
+  // back to the default area on the last frame. Only a choice sets spawn.
+  closed=true;controls.abort();cancelAnimationFrame(raf)
+  return selected
+ }
+})()
+</script>
+<script type="application/octet-stream" id="asset"></script>
+<script type="application/octet-stream" id="rig"></script>
+<script type="application/octet-stream" id="radiance"></script>
+<script type="application/octet-stream" id="foley"></script>
+<script type="application/octet-stream" id="soundtrack"></script>
+<script type="application/octet-stream" id="lookout"></script>
+<script type="importmap">{"imports":{"motion-core":"/assets/motion-core-61ba0df005b05991.js","three/webgpu":"/assets/three-webgpu-fd16339702c3e9f7.js","motion-geometry":"/assets/motion-geometry-843e552772c86661.js","three/addons/loaders/GLTFLoader.js":"/assets/three-addons-loaders-GLTFLoader-2d5853f572ae5205.js","three/addons/libs/meshopt_decoder.module.js":"/assets/three-addons-libs-meshopt_decoder.module-784315b6959c8545.js","three/tsl":"/assets/three-tsl-d1da99ed9d68cf5e.js","three/addons/geometries/RoundedBoxGeometry.js":"/assets/three-addons-geometries-RoundedBoxGeometry-61730a36326acd0d.js","motion-noise":"/assets/motion-noise-dd1f3c42c1bc9fa1.js","three/addons/tsl/display/DenoiseNode.js":"/assets/three-addons-tsl-display-DenoiseNode-4f5199c932357ba5.js","@dimforge/rapier3d-compat":"/assets/dimforge-rapier3d-compat-bce2c762b440101e.js","motion-profile":"/assets/motion-profile-4f54f80cf4efab4b.js","motion-crew":"/assets/motion-crew-1002ef1374c15927.js","motion-actor":"/assets/motion-actor-ac1c9b76478c37ad.js","motion-foam":"/assets/motion-foam-a0240f423678c0ae.js","motion-balls":"/assets/motion-balls-0fba64c9f49ed907.js","motion-crash":"/assets/motion-crash-3be62b85417932ab.js","motion-cones":"/assets/motion-cones-eeb5a823319c1af7.js","motion-holiday":"/assets/motion-holiday-8e3ec61b922e8e77.js","motion-props":"/assets/motion-props-575ff7146b053bb6.js","motion-course":"/assets/motion-course-85a6790744bd4e8d.js","motion-gallery":"/assets/motion-gallery-fdbda2dbaf5182ad.js","motion-monitors":"/assets/motion-monitors-0c32d3bcbfe60352.js","motion-visibility":"/assets/motion-visibility-fbf5f188779887a6.js","motion-light":"/assets/motion-light-61932971b6249854.js","motion-screens":"/assets/motion-screens-1e8bb71585c52e23.js","motion-minimap":"/assets/motion-minimap-0927b6d3e19a8bab.js","motion-sound":"/assets/motion-sound-5850b5c86aa73bee.js","motion-app":"/assets/motion-app-a7b1721d2e90a869.js","motion-tracking":"/assets/motion-tracking-88ac977ecf4c6dd5.js","three/addons/tsl/display/FXAANode.js":"/assets/three-addons-tsl-display-FXAANode-fc6050ed5c728c5e.js"}}</script>
+<link rel="modulepreload" href="/assets/motion-app-a7b1721d2e90a869.js">
+<script type="application/json" id="packages">{"desktop":{"chunks":[{"offset":0,"bytes":6291456,"url":"/assets/desktop-hall-ac5ddcbe0798b5d0.bin"},{"offset":6291456,"bytes":6291456,"url":"/assets/desktop-hall-58a3541db07374db.bin"},{"offset":12582912,"bytes":6291456,"url":"/assets/desktop-hall-2f15573fdd9fabc2.bin"},{"offset":18874368,"bytes":6291456,"url":"/assets/desktop-hall-dd0d36dde33ea3ce.bin"},{"offset":25165824,"bytes":6291456,"url":"/assets/desktop-hall-9b16c818bc903c7f.bin"},{"offset":31457280,"bytes":6291456,"url":"/assets/desktop-hall-6916bd4ffe9d5a6f.bin"},{"offset":37748736,"bytes":6291456,"url":"/assets/desktop-hall-9fa846baa8c90008.bin"},{"offset":44040192,"bytes":6291456,"url":"/assets/desktop-hall-ecd54ced0ffced41.bin"},{"offset":50331648,"bytes":6291456,"url":"/assets/desktop-hall-a66c01be8268e634.bin"},{"offset":56623104,"bytes":2347676,"url":"/assets/desktop-hall-dbff3e8ba828f9bc.bin"}],"blocks":[{"id":"rig","bytes":1114360,"url":"/assets/rig-64b87e1146ae8a1e.bin"},{"id":"foley","bytes":828855,"url":"/assets/foley-507e9f8ee27a369a.bin"},{"id":"radiance","bytes":8715943,"url":"/assets/radiance-e415d758ac1f8706.bin"},{"id":"soundtrack","bytes":3308040,"url":"/assets/soundtrack-393b513fc9c75a5a.bin"}],"size":58970780,"video":"/assets/lookout-989d2ce786d6bddd.mp4","surfaces":[{"images":[8,9,10,13,14,18,19,20,23,24,25,26,27,30,31,32,33,35,36],"bytes":4441979,"url":"/assets/desktop-surfaces-3ee2e1738a885c6e.bin"},{"images":[37,38,39,40,41],"bytes":4540475,"url":"/assets/desktop-surfaces-f637187ce5d8ae5c.bin"},{"images":[42,43,46,47,48,49,50,51],"bytes":5099182,"url":"/assets/desktop-surfaces-bfe71c08947b0869.bin"},{"images":[52,53,54,55,56,57,58,59,60,64,65,66,67],"bytes":5058608,"url":"/assets/desktop-surfaces-c5b3d78aacc99b27.bin"},{"images":[68,69,70,71,73],"bytes":1622711,"url":"/assets/desktop-surfaces-7a0fbba01f5e0319.bin"}]},"mobile":{"chunks":[{"offset":0,"bytes":6291456,"url":"/assets/mobile-hall-166b4efdb505a577.bin"},{"offset":6291456,"bytes":6291456,"url":"/assets/mobile-hall-6f53b15c1523664f.bin"},{"offset":12582912,"bytes":6291456,"url":"/assets/mobile-hall-ed86b63ffde1512c.bin"},{"offset":18874368,"bytes":6291456,"url":"/assets/mobile-hall-79fdaaaa84269ca7.bin"},{"offset":25165824,"bytes":6291456,"url":"/assets/mobile-hall-ec1a8d5d749e6f57.bin"},{"offset":31457280,"bytes":6291456,"url":"/assets/mobile-hall-a71fe58c23c551be.bin"},{"offset":37748736,"bytes":1351268,"url":"/assets/mobile-hall-b9a29b6d05f5bf3f.bin"}],"blocks":[{"id":"rig","bytes":1114360,"url":"/assets/rig-64b87e1146ae8a1e.bin"},{"id":"foley","bytes":415159,"url":"/assets/foley-4962ce6afba2bffd.bin"},{"id":"radiance","bytes":3427696,"url":"/assets/radiance-f450e451325a9931.bin"},{"id":"soundtrack","bytes":3308040,"url":"/assets/soundtrack-393b513fc9c75a5a.bin"}],"size":39100004,"video":null,"surfaces":[]}}</script>
+<script type="module">
+// Choose once before fetching any models, textures or profile-specific modules.
+const byId=id=>document.getElementById(id)
+const requested=new URLSearchParams(location.search).get('quality')
+const handheld=navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||
+ (navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))||
+ (navigator.maxTouchPoints>0&&matchMedia('(pointer: coarse)').matches)
+const profile=['desktop','mobile'].includes(requested)?requested:handheld?'mobile':'desktop'
+document.documentElement.dataset.profile=profile
+
+// Let glTF set the sampler, UVs, colour space and material bindings normally.
+// Only image decoding is deferred. Texture clones share their Source, so the
+// first upload always uses the full original pixels, even on a cloned material.
+function streamSurfaces(groups){
+ const images=new Map(),sources=new Set(),decodes=[]
+ // A fetch can fail before parsing finishes. Observe the rejection now and
+ // handle it with the rest of the pending work at the upload boundary.
+ function track(promise){
+  promise.catch(()=>{})
+  decodes.push(promise)
+ }
+ for(const group of groups){
+  const bytes=download(group).then(r=>r.arrayBuffer()).then(data=>{
+   if(data.byteLength!==group.bytes)throw Error('Incomplete surface pack')
+   return data
+  })
+  track(bytes)
+  for(const id of group.images)images.set(id,{bytes})
+ }
+ function install(loader,T){
+  loader.register(parser=>{
+   const {bufferViews,images:defs}=parser.json
+   for(const group of groups){
+    let offset=0
+    for(const id of group.images){
+     const entry=images.get(id)
+     entry.offset=offset
+     offset+=bufferViews[defs[id].bufferView].byteLength
+     entry.end=offset
+    }
+    if(offset!==group.bytes)throw Error('Invalid surface offsets')
+   }
+   const original=parser.loadImageSource.bind(parser)
+   parser.loadImageSource=async(id,decoder)=>{
+    const entry=images.get(id)
+    if(!entry)return original(id,decoder)
+    if(entry.texture)return entry.texture.clone()
+    const texture=entry.texture=new T.Texture()
+    sources.add(texture.source)
+    const type=defs[id].mimeType
+    texture.userData={...defs[id].extras,mimeType:type}
+    texture.needsUpdate=true
+    const task=entry.bytes.then(async data=>{
+     const part=new Uint8Array(data,entry.offset,entry.end-entry.offset)
+     const url=URL.createObjectURL(new Blob([part],{type}))
+     try{
+      const result=await decoder.loadAsync(url)
+      texture.image=decoder.isImageBitmapLoader?result:result.image
+     }finally{URL.revokeObjectURL(url)}
+    })
+    track(task)
+    return texture
+   }
+   return {name:'MotionLabSurfaces'}
+  })
+ }
+ function order(jobs){
+  const early=[],late=[]
+  const needs=m=>Object.values(m).some(t=>t?.isTexture&&sources.has(t.source))
+  for(const job of jobs){
+   const materials=job[0].material
+   const wait=Array.isArray(materials)?materials.some(needs):needs(materials)
+   if(wait)late.push(job)
+   else early.push(job)
+  }
+  jobs.splice(0,jobs.length,...early,...late)
+  return early.length
+ }
+ async function finish(){
+  try{
+   await Promise.all(decodes)
+   return true
+  }catch(error){
+   retryDownload(error)
+   return false
+  }finally{
+   images.clear();sources.clear();decodes.length=0
+  }
+ }
+ return {install,order,finish}
+}
+
+async function download(job){
+ const response=await fetch(job.url)
+ if(!response.ok)throw Error('Could not load '+job.url+' ('+response.status+')')
+ return new Response(response.body.pipeThrough(new DecompressionStream('gzip')))
+}
+
+async function loadGame(){
+ const {chunks,blocks,video,size,surfaces}=JSON.parse(byId('packages').textContent)[profile]
+ byId('packages').remove()
+ const music=blocks.find(j=>j.id==='soundtrack')
+ const jobs=[...blocks.filter(j=>j!==music),...chunks]
+ const total=jobs.reduce((n,j)=>n+j.bytes,0)
+ let received=0,last=8
+ function progress(delta){
+  received+=delta
+  const percent=8+Math.round(45*received/total)
+  if(last===percent)return
+  last=percent
+  byId('percent').textContent=percent+'%'
+  byId('bar').firstElementChild.style.transform='scaleX('+percent/100+')'
+ }
+ const model=new Uint8Array(size)
+ byId('asset').model=model.buffer
+ if(video)byId('lookout').dataset.video=video
+ else byId('lookout').remove()
+ byId('status').textContent='Loading the training hall…'
+ // Decompress directly into the final allocation. Never create a base64
+ // string for the model or hold another full copy on a phone.
+ async function read(job){
+  const stream=(await download(job)).body
+  if(job.id){
+   const text=await new Response(stream).text()
+   byId(job.id).textContent=text
+   progress(job.bytes)
+   return
+  }
+  const reader=stream.getReader()
+  let offset=0
+  for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   if(offset+value.length>job.bytes)throw Error('Oversized model segment')
+   model.set(value,job.offset+offset)
+   offset+=value.length
+   progress(value.length)
+  }
+  if(offset!==job.bytes)throw Error('Truncated model segment')
+ }
+ async function queue(){
+  while(jobs.length)await read(jobs.shift())
+ }
+ await Promise.all(Array.from({length:profile==='mobile'?3:5},queue))
+ if(new DataView(model.buffer).getUint32(8,true)!==size)throw Error('Incomplete model')
+ if(surfaces.length)byId('asset').stream=streamSurfaces(surfaces)
+ // Music can finish during GPU setup. Decode still waits for a user gesture.
+ if(music)byId('soundtrack').ready=download(music).then(r=>r.text()).catch(()=>null)
+}
+function retryDownload(error){
+ console.error(error)
+ byId('status').textContent='The lab couldn’t load. Check your connection and try again.'
+ const retry=byId('retry')
+ retry.textContent='Try again'
+ retry.hidden=false
+ retry.onclick=()=>location.reload()
+}
+
+// Fetch the dependency graph before the second wave of large downloads.
+// The renderer can initialize in parallel, but only parse a complete model.
+byId('asset').ready=loadGame().then(()=>true,error=>{retryDownload(error);return false})
+import('motion-app').catch(retryDownload)
+if(profile==='mobile')import('three/addons/tsl/display/FXAANode.js').catch(()=>{})
+else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)import('motion-tracking').catch(()=>{})
+
+</script>
+</body></html>
+
+<!--
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+meshoptimizer decoder · Copyright (C) 2016-2024, by Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Rapier 3D · Dimforge · @dimforge/rapier3d-compat · Apache-2.0
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->
